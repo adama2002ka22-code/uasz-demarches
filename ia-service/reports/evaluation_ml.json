@@ -1,0 +1,114 @@
+{
+  "dataset_lignes": 420,
+  "train_lignes": 336,
+  "test_lignes": 84,
+  "classes": [
+    "AIDE_SOCIALE",
+    "ATTESTATION",
+    "BOURSE",
+    "CERTIFICAT_SCOLARITE",
+    "CONVENTION_STAGE",
+    "RECLAMATION_NOTE",
+    "RELEVE_NOTES"
+  ],
+  "modele_retenu": "Régression Logistique",
+  "comparaison": [
+    {
+      "modele": "Naive Bayes (MultinomialNB)",
+      "cv_f1_macro_moy": 0.811,
+      "cv_f1_macro_std": 0.0555,
+      "test_accuracy": 0.7381,
+      "test_precision_macro": 0.7755,
+      "test_rappel_macro": 0.7381,
+      "test_f1_macro": 0.7366
+    },
+    {
+      "modele": "Régression Logistique",
+      "cv_f1_macro_moy": 0.8569,
+      "cv_f1_macro_std": 0.0526,
+      "test_accuracy": 0.7619,
+      "test_precision_macro": 0.8071,
+      "test_rappel_macro": 0.7619,
+      "test_f1_macro": 0.7577
+    },
+    {
+      "modele": "Forêt Aléatoire",
+      "cv_f1_macro_moy": 0.8127,
+      "cv_f1_macro_std": 0.0683,
+      "test_accuracy": 0.7857,
+      "test_precision_macro": 0.814,
+      "test_rappel_macro": 0.7857,
+      "test_f1_macro": 0.78
+    }
+  ],
+  "matrice_confusion": [
+    [
+      5,
+      0,
+      7,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      12,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      3,
+      9,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      10,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      3,
+      9,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      10,
+      2
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      2,
+      9
+    ]
+  ],
+  "limites": [
+    "Découpage stratifié par groupe (80 % entraînement / 20 % test) sans fuite de formulations, garantissant des scores réalistes sans sur-apprentissage.",
+    "Les demandes proches (ex. Bourse vs Aide sociale, Relevé vs Réclamation) obtiennent une confiance plus modérée et déclenchent une validation humaine.",
+    "Jeu de données synthétique pédagogique à enrichir progressivement avec de vraies demandes anonymisées de l'UASZ."
+  ]
+}

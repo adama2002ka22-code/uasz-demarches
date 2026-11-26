@@ -1,0 +1,12 @@
+<router-outlet />
+<button
+  class="theme-fab"
+  type="button"
+  (click)="theme.basculer()"
+  [attr.aria-label]="theme.sombre() ? 'Passer en mode clair' : 'Passer en mode sombre'"
+  [title]="theme.sombre() ? 'Mode clair' : 'Mode sombre'"
+>
+  <span>{{ theme.sombre() ? '☀️' : '🌙' }}</span>
+  <span>{{ theme.sombre() ? 'Clair' : 'Sombre' }}</span>
+</button>
+<app-chatbot-widget />

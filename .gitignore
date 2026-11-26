@@ -1,0 +1,17 @@
+# Dépendances & builds
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+demarches/target/
+uploads/
+
+# IDE & fichiers lourds locaux
+.idea/
+*.iml
+.vscode/
+*.exe
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

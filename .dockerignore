@@ -1,0 +1,15 @@
+node_modules
+frontend/node_modules
+frontend/dist
+frontend/.angular
+demarches/target
+.idea
+.git
+uploads
+*.exe
+*.pdf
+*.docx
+*.pptx
+*.ipynb
+__pycache__
+ia-service/models/*.joblib

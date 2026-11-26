@@ -1,0 +1,12 @@
+# Blueprint Render.com (déploiement en 2 clics depuis GitHub)
+services:
+  - type: web
+    name: uasz-demarches
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: APP_JWT_SECRET
+        generateValue: true
+      - key: APP_CORS_ORIGIN
+        value: "*"
