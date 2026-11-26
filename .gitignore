@@ -11,6 +11,7 @@ uploads/
 *.iml
 .vscode/
 *.exe
+~$*
 __pycache__/
 *.pyc
 .DS_Store
