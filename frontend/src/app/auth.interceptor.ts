@@ -2,13 +2,14 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
+import { API } from './auth.service';
 import { ecrireSession, lireSession } from './session.storage';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const session = lireSession();
 
-  if (session && req.url.startsWith('http://localhost:8081')) {
+  if (session && (req.url.startsWith(API) || req.url.startsWith('/api'))) {
     req = req.clone({ setHeaders: { Authorization: `Bearer ${session.token}` } });
   }
 
