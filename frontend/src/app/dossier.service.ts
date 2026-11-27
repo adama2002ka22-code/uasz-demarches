@@ -208,7 +208,7 @@ export class DossierService {
     return this.http.post<any>(`${API}/ia/orienter`, { texte });
   }
 
-  iaChat(message: string): Observable<{
+  iaChat(message: string, derniereDemarche?: string | null): Observable<{
     reponse: string;
     suggestionDemarche: string | null;
     libelleDemarche: string | null;
@@ -217,7 +217,7 @@ export class DossierService {
     relaisHumain: boolean;
     suggestionsRapides: string[];
   }> {
-    return this.http.post<any>(`${API}/ia/chat`, { message });
+    return this.http.post<any>(`${API}/ia/chat`, { message, derniereDemarche: derniereDemarche ?? null });
   }
 
   iaMetriques(): Observable<any> {

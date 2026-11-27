@@ -1,6 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, NgZone, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from './auth.service';
 import { DossierService } from './dossier.service';
+import { libelleStatut } from './dossier.models';
 
 interface ChatMsg {
   auteur: 'user' | 'bot';
@@ -9,22 +11,54 @@ interface ChatMsg {
   relais?: boolean;
 }
 
+const URL_CHATBOT_HAWA = 'https://chatboot-s3kx.onrender.com/assistant';
+
 @Component({
   selector: 'app-chatbot-widget',
   standalone: true,
   imports: [FormsModule],
   template: `
     @if (ouvert()) {
-      <aside class="chat-win" aria-label="Assistant administratif UASZ">
+      <aside class="chat-win" aria-label="Assane — Assistant virtuel UASZ">
         <div class="chat-head">
           <div>
-            <strong>Assistant UASZ</strong>
-            <div style="font-size: 0.74rem; opacity: 0.85">Aide aux démarches · Catalogue validé</div>
+            <strong>✨ Assane · Assistant UASZ</strong>
+            <div style="font-size: 0.72rem; opacity: 0.86">Texte & Vocal · Catalogue officiel</div>
           </div>
-          <button class="chat-close" type="button" (click)="ouvert.set(false)" aria-label="Fermer">✕</button>
+          <div class="chat-head-actions">
+            <button
+              class="chat-icon-btn"
+              type="button"
+              (click)="basculerLectureVocale()"
+              [title]="voixActive() ? 'Couper la voix' : 'Lire les réponses à voix haute'"
+              [attr.aria-label]="voixActive() ? 'Couper la voix' : 'Activer la voix'"
+            >
+              {{ voixActive() ? '🔊' : '🔇' }}
+            </button>
+            <button
+              class="chat-icon-btn"
+              type="button"
+              (click)="nouvelleConversation()"
+              title="Nouvelle conversation"
+              aria-label="Nouvelle conversation"
+            >
+              ↻
+            </button>
+            <a
+              class="chat-icon-btn"
+              [href]="urlPleinEcran"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Ouvrir l'assistant dédié plein écran (Hawa)"
+              aria-label="Ouvrir l'assistant dédié plein écran"
+            >
+              ↗
+            </a>
+            <button class="chat-close" type="button" (click)="fermer()" aria-label="Fermer">✕</button>
+          </div>
         </div>
 
-        <div class="chat-body">
+        <div class="chat-body" role="log" aria-live="polite">
           @for (m of messages(); track $index) {
             <div [class]="'chat-msg ' + m.auteur">
               <div>{{ m.texte }}</div>
@@ -35,6 +69,9 @@ interface ChatMsg {
           }
           @if (chargement()) {
             <div class="chat-msg bot">Réflexion…</div>
+          }
+          @if (ecouteEnCours()) {
+            <div class="chat-msg user" style="opacity: 0.85">🎤 Écoute en cours… parlez en français</div>
           }
         </div>
 
@@ -47,10 +84,22 @@ interface ChatMsg {
         }
 
         <form class="chat-foot" (ngSubmit)="envoyer()">
+          @if (vocalSupporte) {
+            <button
+              class="chat-mic-btn"
+              [class.ecoute]="ecouteEnCours()"
+              type="button"
+              (click)="basculerMicro()"
+              [title]="ecouteEnCours() ? 'Arrêter le micro' : 'Parler au micro (vocal)'"
+              aria-label="Dicter un message vocal"
+            >
+              {{ ecouteEnCours() ? '⏹️' : '🎤' }}
+            </button>
+          }
           <input
             name="chatInput"
             type="text"
-            placeholder="Pose une question sur une démarche…"
+            placeholder="Écris ou dicte ta question…"
             [(ngModel)]="saisie"
             autocomplete="off"
           />
@@ -58,6 +107,9 @@ interface ChatMsg {
             Envoyer
           </button>
         </form>
+        <div class="chat-disclaimer">
+          Assistant automatique : ne remplace pas la décision d'un agent.
+        </div>
       </aside>
     }
 
@@ -67,64 +119,232 @@ interface ChatMsg {
       (click)="ouvert.set(!ouvert())"
       [attr.aria-expanded]="ouvert()"
     >
-      {{ ouvert() ? '✕ Fermer' : '💬 Aide UASZ' }}
+      {{ ouvert() ? '✕ Fermer' : '✨ Assane IA' }}
     </button>
   `,
 })
 export class ChatbotWidget {
   private service = inject(DossierService);
+  private auth = inject(AuthService);
+  private zone = inject(NgZone);
+
+  readonly urlPleinEcran = URL_CHATBOT_HAWA;
+  readonly vocalSupporte =
+    typeof window !== 'undefined' &&
+    !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
 
   ouvert = signal(false);
   chargement = signal(false);
+  ecouteEnCours = signal(false);
+  voixActive = signal(false);
+  derniereDemarche = signal<string | null>(null);
   saisie = '';
+
+  private recognition: any = null;
 
   messages = signal<ChatMsg[]>([
     {
       auteur: 'bot',
       texte:
-        "Bonjour ! Je peux t'orienter vers la bonne démarche UASZ, te donner les pièces requises ou le temps d'attente au guichet.",
+        "Bonjour ! 😊 Je suis Assane, ton assistant virtuel à l'UASZ.\nTu peux m'écrire ou utiliser le micro (🎤) pour poser tes questions sur les démarches, les 4 UFR ou les services.",
     },
   ]);
 
   suggestions = signal<string[]>([
-    'Attestation de réussite',
-    'Pièces pour une bourse',
-    'Convention de stage',
-    "Temps d'attente guichet",
+    'Certificat de scolarité',
+    'Demande de bourse',
+    "Les 4 UFR de l'UASZ",
+    'Contacter mes profs',
   ]);
+
+  fermer(): void {
+    this.arreterMicro();
+    this.stopperVoix();
+    this.ouvert.set(false);
+  }
+
+  nouvelleConversation(): void {
+    this.stopperVoix();
+    this.derniereDemarche.set(null);
+    this.messages.set([
+      {
+        auteur: 'bot',
+        texte:
+          "Nouvelle conversation démarrée ! 😊 Comment puis-je t'aider aujourd'hui à l'UASZ ?",
+      },
+    ]);
+    this.suggestions.set([
+      'Certificat de scolarité',
+      'Demande de bourse',
+      "Les 4 UFR de l'UASZ",
+      'Contacter mes profs',
+    ]);
+  }
+
+  basculerLectureVocale(): void {
+    const next = !this.voixActive();
+    this.voixActive.set(next);
+    if (!next) this.stopperVoix();
+  }
+
+  basculerMicro(): void {
+    if (this.ecouteEnCours()) {
+      this.arreterMicro();
+      return;
+    }
+    const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) return;
+
+    this.stopperVoix();
+    this.recognition = new SpeechRec();
+    this.recognition.lang = 'fr-FR';
+    this.recognition.interimResults = false;
+    this.recognition.maxAlternatives = 1;
+
+    this.recognition.onstart = () => this.zone.run(() => this.ecouteEnCours.set(true));
+    this.recognition.onresult = (event: any) => {
+      const transcript = event?.results?.[0]?.[0]?.transcript?.trim();
+      this.zone.run(() => {
+        this.ecouteEnCours.set(false);
+        if (transcript) {
+          this.voixActive.set(true);
+          this.envoyer(transcript);
+        }
+      });
+    };
+    this.recognition.onerror = () => this.zone.run(() => this.ecouteEnCours.set(false));
+    this.recognition.onend = () => this.zone.run(() => this.ecouteEnCours.set(false));
+
+    try {
+      this.recognition.start();
+    } catch {
+      this.ecouteEnCours.set(false);
+    }
+  }
+
+  private arreterMicro(): void {
+    if (this.recognition) {
+      try {
+        this.recognition.stop();
+      } catch {
+        // ignore
+      }
+      this.recognition = null;
+    }
+    this.ecouteEnCours.set(false);
+  }
+
+  private parler(texte: string): void {
+    if (!this.voixActive() || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    this.stopperVoix();
+    const propre = texte.replace(/[📌📋🏛️👨‍🏫🏢🎓🔐🤖📄🎫⚖️⚡💻📍🚀📚🪪💳📅🍽️📶🔄🔑🏥😊🌟💪✨•👉⚠️]/g, '');
+    const utter = new SpeechSynthesisUtterance(propre);
+    utter.lang = 'fr-FR';
+    utter.rate = 1.02;
+    window.speechSynthesis.speak(utter);
+  }
+
+  private stopperVoix(): void {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
 
   envoyer(texteRapide?: string): void {
     const q = (texteRapide ?? this.saisie).trim();
     if (!q || this.chargement()) return;
     this.saisie = '';
     this.messages.update((arr) => [...arr, { auteur: 'user', texte: q }]);
-    this.chargement.set(true);
 
-    this.service.iaChat(q).subscribe({
+    const norm = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const session = this.auth.session();
+
+    // Accès contextuel direct aux notifications depuis n'importe quelle page (Guichet, Annuaire, etc.)
+    if (norm.includes('notification') || norm.includes('alerte')) {
+      if (!session) {
+        const rep = '🔐 Connecte-toi d’abord à ton espace UASZ pour consulter tes notifications personnelles.';
+        this.ajouterReponseBot(rep, 'Confidentialité CDP');
+        return;
+      }
+      this.chargement.set(true);
+      this.service.notifications().subscribe({
+        next: (res) => {
+          this.chargement.set(false);
+          const liste = res.items ?? [];
+          if (liste.length === 0) {
+            this.ajouterReponseBot('🔔 Aucune notification pour le moment.', 'Notifications en direct');
+            return;
+          }
+          const lignes = liste
+            .slice(0, 4)
+            .map((n) => `• ${n.lue ? '' : '🆕 '}${n.titre} : ${n.message}`)
+            .join('\n');
+          const rep = `🔔 Tu as ${res.nonLues} notification(s) non lue(s) (${liste.length} au total) :\n\n${lignes}`;
+          this.suggestions.set(['Mes dossiers', 'Certificat de scolarité', 'Merci !']);
+          this.ajouterReponseBot(rep, 'Notifications en direct');
+        },
+        error: () => {
+          this.chargement.set(false);
+          this.ajouterReponseBot('Impossible de charger tes notifications pour le moment.');
+        },
+      });
+      return;
+    }
+
+    // Accès contextuel direct au suivi de ses dossiers depuis n'importe quelle page
+    if (
+      (norm.includes('mes dossier') || norm.includes('mon dossier') || norm.includes('mes demande') || norm.includes('ou en est')) &&
+      session?.role === 'ETUDIANT'
+    ) {
+      this.chargement.set(true);
+      this.service.mesDossiers().subscribe({
+        next: (list) => {
+          this.chargement.set(false);
+          if (list.length === 0) {
+            this.ajouterReponseBot('📂 Tu n’as pas encore déposé de dossier. Clique sur « + Nouvelle démarche » pour commencer !', 'Suivi en direct');
+            return;
+          }
+          const lignes = list
+            .slice(0, 5)
+            .map((d) => `• #${d.id} ${d.libelleDemande} — ${libelleStatut(d.statut)}`)
+            .join('\n');
+          const rep = `📂 Voici le statut en direct de tes ${list.length} dossier(s) :\n\n${lignes}`;
+          this.suggestions.set(['Mes notifications', 'Temps d\'attente guichet', 'Merci !']);
+          this.ajouterReponseBot(rep, 'Suivi en direct');
+        },
+        error: () => {
+          this.chargement.set(false);
+          this.ajouterReponseBot('Impossible de récupérer tes dossiers pour le moment.');
+        },
+      });
+      return;
+    }
+
+    this.chargement.set(true);
+    this.service.iaChat(q, this.derniereDemarche()).subscribe({
       next: (res) => {
         this.chargement.set(false);
+        if (res.suggestionDemarche) {
+          this.derniereDemarche.set(res.suggestionDemarche);
+        }
         const pct = res.confiance != null ? `Confiance IA : ${Math.round(res.confiance * 100)} %` : '';
         const meta = res.relaisHumain
           ? 'Relais humain recommandé · Scolarité Centrale'
           : [res.serviceCompetent, pct].filter(Boolean).join(' · ');
-        this.messages.update((arr) => [
-          ...arr,
-          { auteur: 'bot', texte: res.reponse, meta: meta || undefined, relais: res.relaisHumain },
-        ]);
         if (res.suggestionsRapides?.length) {
           this.suggestions.set(res.suggestionsRapides);
         }
+        this.ajouterReponseBot(res.reponse, meta || undefined, res.relaisHumain);
       },
       error: () => {
         this.chargement.set(false);
-        this.messages.update((arr) => [
-          ...arr,
-          {
-            auteur: 'bot',
-            texte: 'Le service assistant ne répond pas. Vérifie que le backend Spring Boot est lancé.',
-          },
-        ]);
+        this.ajouterReponseBot('Le service assistant ne répond pas pour le moment. Réessaie dans quelques secondes.');
       },
     });
+  }
+
+  private ajouterReponseBot(texte: string, meta?: string, relais = false): void {
+    this.messages.update((arr) => [...arr, { auteur: 'bot', texte, meta, relais }]);
+    this.parler(texte);
   }
 }

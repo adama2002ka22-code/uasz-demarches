@@ -3182,3 +3182,66 @@ body {
     display: none;
   }
 }
+
+
+/* ========== Assane IA : Contrôles vocal, reset et bandeau éthique ========== */
+.chat-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-icon-btn {
+  border: 0;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.chat-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+  text-decoration: none;
+}
+
+.chat-mic-btn {
+  border: 1px solid var(--bord-fort);
+  background: var(--surface-subtle);
+  color: var(--texte);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.chat-mic-btn:hover {
+  border-color: var(--principal);
+  background: var(--principal-clair);
+}
+
+.chat-mic-btn.ecoute {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.25);
+}
+
+.chat-disclaimer {
+  font-size: 0.7rem;
+  text-align: center;
+  color: var(--muted);
+  padding: 5px 10px 7px;
+  background: var(--surface);
+  border-top: 1px solid var(--bord);
+}

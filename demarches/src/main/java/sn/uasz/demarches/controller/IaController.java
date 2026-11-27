@@ -30,7 +30,7 @@ public class IaController {
     }
 
     public record TexteRequest(String texte) {}
-    public record ChatRequest(String message) {}
+    public record ChatRequest(String message, String derniereDemarche) {}
     public record SeuilRequest(Double seuil) {}
     public record ConnaissanceRequest(String motsCles, String reponse, String categorie) {}
 
@@ -41,7 +41,7 @@ public class IaController {
 
     @PostMapping("/chat")
     public ChatbotService.ChatResponse chat(@RequestBody ChatRequest req) {
-        return chatbot.repondre(req == null ? "" : req.message());
+        return chatbot.repondre(req == null ? "" : req.message(), req == null ? null : req.derniereDemarche());
     }
 
     @GetMapping("/metriques")
