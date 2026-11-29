@@ -7,12 +7,13 @@ import org.springframework.web.server.ResponseStatusException;
 import sn.uasz.demarches.model.ConnaissanceIa;
 import sn.uasz.demarches.repository.ConnaissanceIaRepository;
 import sn.uasz.demarches.service.ChatbotService;
+import sn.uasz.demarches.service.IaAnalyseAvanceeService;
 import sn.uasz.demarches.service.IaOrientationService;
 
 import java.util.List;
 import java.util.Map;
 
-/** Endpoints IA : orientation supervisée (ML), Chatbot UASZ, seuil de confiance et base Q&R administrable. */
+/** Endpoints IA : orientation supervisée (ML), Chatbot UASZ, estimation délai, pilotage & audit. */
 @RestController
 @RequestMapping("/api/ia")
 public class IaController {
@@ -20,13 +21,16 @@ public class IaController {
     private final IaOrientationService ia;
     private final ChatbotService chatbot;
     private final ConnaissanceIaRepository connaissanceRepo;
+    private final IaAnalyseAvanceeService analyseAvancee;
 
     public IaController(IaOrientationService ia,
                         ChatbotService chatbot,
-                        ConnaissanceIaRepository connaissanceRepo) {
+                        ConnaissanceIaRepository connaissanceRepo,
+                        IaAnalyseAvanceeService analyseAvancee) {
         this.ia = ia;
         this.chatbot = chatbot;
         this.connaissanceRepo = connaissanceRepo;
+        this.analyseAvancee = analyseAvancee;
     }
 
     public record TexteRequest(String texte) {}
@@ -36,7 +40,36 @@ public class IaController {
 
     @PostMapping("/orienter")
     public IaOrientationService.PredictionResult orienter(@RequestBody TexteRequest req) {
-        return ia.orienter(req == null ? "" : req.texte());
+        String texte = req == null ? "" : req.texte();
+        IaOrientationService.PredictionResult res = ia.orienter(texte);
+        if (texte != null && !texte.isBlank()) {
+            Integer delai = res.categorie() != null
+                    ? analyseAvancee.estimerDelaiPourDemande(res.categorie()).delaiEstimeJours()
+                    : null;
+            String decision = res.categorie() == null ? "hors-vocabulaire"
+                    : (res.verificationHumaineRequise() ? "agent" : "automatique");
+            analyseAvancee.enregistrerAudit(
+                    "ORIENTATION",
+                    texte,
+                    res.categorie(),
+                    res.serviceCompetent(),
+                    res.confiance(),
+                    decision,
+                    delai,
+                    null
+            );
+        }
+        return res;
+    }
+
+    @GetMapping("/estimer-delai")
+    public IaAnalyseAvanceeService.DelaiEstimationDto estimerDelai(@RequestParam String typeDemande) {
+        return analyseAvancee.estimerDelaiPourDemande(typeDemande);
+    }
+
+    @GetMapping("/pilotage")
+    public IaAnalyseAvanceeService.PilotageIaDto pilotage() {
+        return analyseAvancee.calculerPilotage();
     }
 
     @PostMapping("/chat")

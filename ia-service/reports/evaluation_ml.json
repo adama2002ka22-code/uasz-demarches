@@ -15,37 +15,37 @@
   "comparaison": [
     {
       "modele": "Naive Bayes (MultinomialNB)",
-      "cv_f1_macro_moy": 0.811,
-      "cv_f1_macro_std": 0.0555,
-      "test_accuracy": 0.7381,
-      "test_precision_macro": 0.7755,
-      "test_rappel_macro": 0.7381,
-      "test_f1_macro": 0.7366
+      "cv_f1_macro_moy": 0.858,
+      "cv_f1_macro_std": 0.0536,
+      "test_accuracy": 0.8095,
+      "test_precision_macro": 0.835,
+      "test_rappel_macro": 0.8095,
+      "test_f1_macro": 0.8133
     },
     {
       "modele": "Régression Logistique",
-      "cv_f1_macro_moy": 0.8569,
-      "cv_f1_macro_std": 0.0526,
-      "test_accuracy": 0.7619,
-      "test_precision_macro": 0.8071,
-      "test_rappel_macro": 0.7619,
-      "test_f1_macro": 0.7577
+      "cv_f1_macro_moy": 0.9007,
+      "cv_f1_macro_std": 0.0354,
+      "test_accuracy": 0.8095,
+      "test_precision_macro": 0.8379,
+      "test_rappel_macro": 0.8095,
+      "test_f1_macro": 0.8123
     },
     {
       "modele": "Forêt Aléatoire",
-      "cv_f1_macro_moy": 0.8127,
-      "cv_f1_macro_std": 0.0683,
-      "test_accuracy": 0.7857,
-      "test_precision_macro": 0.814,
-      "test_rappel_macro": 0.7857,
-      "test_f1_macro": 0.78
+      "cv_f1_macro_moy": 0.8433,
+      "cv_f1_macro_std": 0.0803,
+      "test_accuracy": 0.8214,
+      "test_precision_macro": 0.8357,
+      "test_rappel_macro": 0.8214,
+      "test_f1_macro": 0.8203
     }
   ],
   "matrice_confusion": [
     [
-      5,
+      8,
       0,
-      7,
+      4,
       0,
       0,
       0,
@@ -61,49 +61,49 @@
       0
     ],
     [
-      0,
-      3,
-      9,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      2,
-      0,
-      10,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      3,
-      9,
-      0,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      0,
-      0,
-      10,
-      2
-    ],
-    [
-      0,
       1,
+      3,
+      8,
       0,
       0,
+      0,
+      0
+    ],
+    [
       0,
       2,
-      9
+      0,
+      10,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      3,
+      9,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      11,
+      1
+    ],
+    [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      10
     ]
   ],
   "limites": [

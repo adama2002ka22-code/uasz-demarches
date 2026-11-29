@@ -13,3 +13,7 @@ uploads
 *.ipynb
 __pycache__
 ia-service/models/*.joblib
+chatboot
+jeudedonnee
+ML
+**/venv

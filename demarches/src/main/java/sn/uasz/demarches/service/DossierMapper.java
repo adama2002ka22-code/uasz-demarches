@@ -19,10 +19,14 @@ public class DossierMapper {
 
     private final ReglesVerification regles;
     private final HistoriqueStatutRepository historiqueRepo;
+    private final IaAnalyseAvanceeService analyseAvancee;
 
-    public DossierMapper(ReglesVerification regles, HistoriqueStatutRepository historiqueRepo) {
+    public DossierMapper(ReglesVerification regles,
+                         HistoriqueStatutRepository historiqueRepo,
+                         IaAnalyseAvanceeService analyseAvancee) {
         this.regles = regles;
         this.historiqueRepo = historiqueRepo;
+        this.analyseAvancee = analyseAvancee;
     }
 
     public DossierResponse versReponse(Dossier d) {
@@ -56,13 +60,22 @@ public class DossierMapper {
                         h.getDate(),
                         h.getAuteur() == null ? null : h.getAuteur().getNom()))
                 .toList();
+        List<String> manquantes = regles.manquantes(d);
+        long chargeService = analyseAvancee.compterOuvertsParService(service);
+        int delaiEstime = analyseAvancee.estimerDelaiDossier(d, proc, manquantes.size(), chargeService);
+        IaAnalyseAvanceeService.AnomalieResult anom = analyseAvancee.evaluerAnomalie(d, manquantes.size());
+
         return new DossierResponse(
                 d.getId(),
                 d.getTypeDemande(),
                 libelle,
                 service,
                 delai,
+                delaiEstime,
                 enRetard,
+                anom.detectee(),
+                anom.score(),
+                anom.motif(),
                 d.getStatut().name(),
                 d.getDateDepot(),
                 d.getDateLimite(),
@@ -79,7 +92,7 @@ public class DossierMapper {
                 d.getEtudiant().getDepartement(),
                 filiere,
                 pieces,
-                regles.manquantes(d),
+                manquantes,
                 historique);
     }
 }

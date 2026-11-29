@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import sn.uasz.demarches.model.*;
+import sn.uasz.demarches.repository.AuditIaRepository;
 import sn.uasz.demarches.repository.ConnaissanceIaRepository;
 import sn.uasz.demarches.repository.DossierRepository;
 import sn.uasz.demarches.repository.HistoriqueStatutRepository;
@@ -25,6 +26,7 @@ public class DataInitializer {
                                          DossierRepository dossierRepo,
                                          HistoriqueStatutRepository histoRepo,
                                          ConnaissanceIaRepository connaissanceRepo,
+                                         AuditIaRepository auditRepo,
                                          NotificationService notifService,
                                          PasswordEncoder encoder) {
         return args -> {
@@ -179,7 +181,7 @@ public class DataInitializer {
 
                 creerDossierDemo(dossierRepo, histoRepo,
                         "CERTIFICAT_SCOLARITE", "Scolarité Centrale", etud2, StatutDossier.EN_EXAMEN,
-                        LocalDateTime.now().minusHours(6), null,
+                        LocalDateTime.now().minusDays(1).withHour(2).withMinute(18), null,
                         null, null, "Certificat de scolarité MIO.", "UASZ-2026-0004-CERT2", LocalDate.now().plusDays(2));
 
                 // --- CE MOIS (8 à 28 jours : +5 dossiers -> 9 total, #1 Demande de bourse = 3) ---
@@ -335,7 +337,38 @@ public class DataInitializer {
                                 + "• Infirmerie ouverte du lundi au vendredi (08h00 – 17h00) sur le campus de Diabir.\n"
                                 + "• Pense à présenter ta carte étudiant ou ton Certificat de scolarité PDF.");
             }
+
+            // 6. Journal d'audit IA anonymisé (initialisation démo)
+            if (auditRepo.count() == 0) {
+                creerAudit(auditRepo, LocalDateTime.now().minusHours(12), "AUTO_VALIDATION",
+                        "Certificat de scolarité pour dossier bancaire", "CERTIFICAT_SCOLARITE",
+                        "Scolarité Centrale", 0.91, "automatique", 0, "UFR-SES (Sciences Économiques et Sociales)");
+                creerAudit(auditRepo, LocalDateTime.now().minusHours(7), "PRE_CONTROLE",
+                        "Stage de fin de cycle L3 Informatique à Ziguinchor.", "CONVENTION_STAGE",
+                        "Direction des Stages & UFR", 0.87, "agent", 5, "UFR-ST (Sciences et Technologies)");
+                creerAudit(auditRepo, LocalDateTime.now().minusHours(3), "ORIENTATION",
+                        "bjr jai besoin dune aide sociale pr mon logement", "AIDE_SOCIALE",
+                        "Service des Œuvres Sociales", 0.78, "automatique", 6, "UFR-LASHU (Lettres, Arts et Sciences Humaines)");
+                creerAudit(auditRepo, LocalDateTime.now().minusMinutes(45), "ORIENTATION",
+                        "J'ai un problème urgent avec mon dossier", "RECLAMATION_NOTE",
+                        "Département / Jury d'Examen", 0.36, "agent", 6, "UFR-2S (Sciences de la Santé)");
+            }
         };
+    }
+
+    private void creerAudit(AuditIaRepository repo, LocalDateTime date, String source, String texte,
+                            String cat, String service, double conf, String decision, Integer delai, String ufr) {
+        AuditIa a = new AuditIa();
+        a.setHorodatage(date);
+        a.setSource(source);
+        a.setTexteTronque(texte.length() > 60 ? texte.substring(0, 57) + "..." : texte);
+        a.setCategoriePredite(cat);
+        a.setServiceCompetent(service);
+        a.setConfiance(conf);
+        a.setDecision(decision);
+        a.setDelaiEstimeJours(delai);
+        a.setUfr(ufr);
+        repo.save(a);
     }
 
     private void creerConnaissance(ConnaissanceIaRepository repo, String motsCles, String categorie, String reponse) {

@@ -8,6 +8,7 @@ import { AuthService, messageErreur } from '../auth.service';
 import { DossierService } from '../dossier.service';
 import {
   Dossier,
+  PilotageIaDto,
   ProcedureDto,
   StatsResponse,
   Statut,
@@ -463,6 +464,11 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
                           <span [class]="'badge ' + d.statut">{{ libelleStatut(d.statut) }}</span>
                           @if (d.enRetard) {
                             <span class="badge-retard" style="margin-left: 6px">Retard</span>
+                          }
+                          @if (d.anomalieDetectee) {
+                            <span class="badge-anomalie" style="margin-left: 6px" [title]="d.motifAnomalie || ''">
+                              ⚠️ Alerte IA
+                            </span>
                           }
                         </td>
                         <td>{{ d.dateDepot | date: 'dd/MM/yyyy' }}</td>
@@ -1230,6 +1236,164 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
             }
           </section>
 
+          @if (pilotageIa(); as pil) {
+            <!-- 6.3 PRÉVISION DE CHARGE & PICS + ANOMALIES -->
+            <div class="stats-grid">
+              <section class="bloc">
+                <div class="bloc-header">
+                  <h2>📈 Prévision de charge & Pics (L+1)</h2>
+                  <span [class]="pil.previsionCharge.alertePic ? 'badge-anomalie' : 'badge ACCEPTE'">
+                    {{ pil.previsionCharge.alertePic ? '⚠️ Alerte pic' : '✓ Charge normale' }}
+                  </span>
+                </div>
+                <div class="summary-cards" style="grid-template-columns: repeat(3, 1fr); margin-top: 8px; margin-bottom: 12px">
+                  <div class="summary-card">
+                    <div class="summary-val">{{ pil.previsionCharge.dossiersOuverts }}</div>
+                    <div class="summary-lbl">Ouverts</div>
+                  </div>
+                  <div class="summary-card accent">
+                    <div class="summary-val">{{ pil.previsionCharge.previsionDemain }}</div>
+                    <div class="summary-lbl">Prév. demain/j</div>
+                  </div>
+                  <div class="summary-card">
+                    <div class="summary-val">{{ pil.previsionCharge.seuilAlertePic }}</div>
+                    <div class="summary-lbl">Seuil pic (1,15×)</div>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Service</th>
+                        <th>Ouverts</th>
+                        <th>Délai est. moy.</th>
+                        <th>État</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (cs of pil.previsionCharge.chargeParService; track cs.service) {
+                        <tr>
+                          <td><strong>{{ cs.service }}</strong></td>
+                          <td>{{ cs.dossiersOuverts }}</td>
+                          <td>{{ cs.delaiEstimeMoyen }} j</td>
+                          <td>
+                            <span [class]="cs.surcharge ? 'badge-anomalie' : 'badge-service'">
+                              {{ cs.surcharge ? 'Renfort suggéré' : 'Fluide' }}
+                            </span>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="bloc">
+                <div class="bloc-header">
+                  <h2>⚠️ Détection d'anomalies ({{ pil.anomaliesActives.length }})</h2>
+                  <span class="discret">File de contrôle prioritaire</span>
+                </div>
+                @if (pil.anomaliesActives.length === 0) {
+                  <p class="vide">Aucune anomalie active détectée sur les dossiers ouverts.</p>
+                } @else {
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Dossier</th>
+                          <th>Score</th>
+                          <th>Signalement IA</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (a of pil.anomaliesActives; track a.dossierId) {
+                          <tr>
+                            <td>
+                              <strong>#{{ a.dossierId }} · {{ a.libelleDemande }}</strong>
+                              <div class="discret">{{ a.serviceCompetent }}</div>
+                            </td>
+                            <td><span class="badge-anomalie">{{ a.scoreAnomalie }}/100</span></td>
+                            <td>{{ a.motifAnomalie }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </section>
+            </div>
+
+            <!-- 6.4 AUDIT D'ÉQUITÉ PAR UFR -->
+            <section class="bloc">
+              <h2>⚖️ Audit d'équité et inclusion par UFR</h2>
+              <p class="discret">
+                Vérifie que les délais estimés, les taux de validation et les alertes restent homogènes entre les 4 UFR.
+              </p>
+              <div class="table-wrap" style="margin-top: 10px">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>UFR</th>
+                      <th>Dossiers</th>
+                      <th>Taux validé</th>
+                      <th>Délai estimé moyen</th>
+                      <th>Anomalies détectées</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (eq of pil.equiteParUfr; track eq.ufr) {
+                      <tr>
+                        <td><strong>{{ eq.ufr }}</strong></td>
+                        <td>{{ eq.totalDossiers }}</td>
+                        <td>{{ eq.tauxValidePct }} %</td>
+                        <td>{{ eq.delaiEstimeMoyen }} j</td>
+                        <td>{{ eq.nbAnomalies }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- 6.5 JOURNAL D'AUDIT IA ANONYMISÉ -->
+            <section class="bloc">
+              <h2>📝 Journal d'audit IA anonymisé (sans données nominatives)</h2>
+              <p class="discret">
+                Traçabilité des décisions IA récentes (texte tronqué à 60 caractères, conforme Loi CDP n° 2008-12).
+              </p>
+              <div class="table-wrap" style="margin-top: 10px">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Source</th>
+                      <th>Extrait anonymisé</th>
+                      <th>Prédiction</th>
+                      <th>Confiance</th>
+                      <th>Décision</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (j of pil.journalAudit; track j.id) {
+                      <tr>
+                        <td>{{ j.horodatage | date: 'dd/MM HH:mm' }}</td>
+                        <td><span class="badge-service">{{ j.source }}</span></td>
+                        <td><code>{{ j.texteTronque }}</code></td>
+                        <td>{{ j.categoriePredite }}</td>
+                        <td>{{ Math.round(j.confiance * 100) }} %</td>
+                        <td>
+                          <span [class]="j.decision === 'automatique' ? 'badge ACCEPTE' : 'badge EN_EXAMEN'">
+                            {{ j.decision }}
+                          </span>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          }
+
           @if (metriquesIa(); as ml) {
             <section class="bloc">
               <h2>📊 Comparaison des 3 algorithmes ({{ ml.dataset_lignes }} demandes · 7 démarches · split groupé 80/20)</h2>
@@ -1287,6 +1451,7 @@ export class AdminPage implements OnInit {
   procedures = signal<ProcedureDto[]>([]);
   utilisateurs = signal<UtilisateurAdminDto[]>([]);
   metriquesIa = signal<any>(null);
+  pilotageIa = signal<PilotageIaDto | null>(null);
 
   // Filtres Vue d'ensemble (temporel + UFR)
   periodeApercu = signal<PeriodeFiltre>('MOIS');
@@ -1789,6 +1954,7 @@ export class AdminPage implements OnInit {
       ia: this.service.iaMetriques(),
       seuil: this.service.iaGetSeuil(),
       connaissances: this.service.iaConnaissances(),
+      pilotage: this.service.iaPilotage(),
     }).subscribe({
       next: (res) => {
         this.stats.set(res.stats);
@@ -1798,6 +1964,7 @@ export class AdminPage implements OnInit {
         this.metriquesIa.set(res.ia);
         this.seuilIa.set(res.seuil?.seuil ?? 0.45);
         this.connaissancesIa.set(res.connaissances ?? []);
+        this.pilotageIa.set(res.pilotage ?? null);
       },
       error: (e: HttpErrorResponse) => this.erreur.set(messageErreur(e)),
     });

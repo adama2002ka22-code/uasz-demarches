@@ -37,7 +37,7 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import StratifiedGroupKFold, cross_val_score
 from sklearn.naive_bayes import MultinomialNB
-from sklearn.pipeline import Pipeline
+from sklearn.pipeline import FeatureUnion, Pipeline
 
 SERVICES = {
     "ATTESTATION": "Scolarité Centrale",
@@ -51,18 +51,41 @@ SERVICES = {
 
 
 def exporter_json_pour_spring(pipe: Pipeline, eval_data: dict, dest_path: str):
-    """Exporte le vocabulaire TF-IDF + poids LogisticRegression (ou log-probas NB) pour Spring Boot."""
+    """Exporte le vocabulaire TF-IDF (mots + char_wb anti-fautes) et les poids pour Spring Boot."""
     os.makedirs(os.path.dirname(dest_path), exist_ok=True)
-    vec: TfidfVectorizer = pipe.named_steps["tfidf"]
+    features = pipe.named_steps["tfidf"]
     clf = pipe.named_steps["clf"]
-    vocab = {k: int(v) for k, v in vec.vocabulary_.items()}
+
+    if isinstance(features, FeatureUnion):
+        word_vec: TfidfVectorizer = features.transformer_list[0][1]
+        char_vec: TfidfVectorizer = features.transformer_list[1][1]
+        vocab = {k: int(v) for k, v in word_vec.vocabulary_.items()}
+        idf = [float(x) for x in word_vec.idf_]
+        char_vocab = {k: int(v) for k, v in char_vec.vocabulary_.items()}
+        char_idf = [float(x) for x in char_vec.idf_]
+        ngram_range = list(word_vec.ngram_range)
+        char_ngram_range = list(char_vec.ngram_range)
+        word_count = len(idf)
+    else:
+        vocab = {k: int(v) for k, v in features.vocabulary_.items()}
+        idf = [float(x) for x in features.idf_]
+        char_vocab = {}
+        char_idf = []
+        ngram_range = list(features.ngram_range)
+        char_ngram_range = [3, 5]
+        word_count = len(idf)
+
     payload = {
         "modelType": clf.__class__.__name__,
         "classes": [str(c) for c in clf.classes_],
         "services": SERVICES,
         "vocabulary": vocab,
-        "idf": [float(x) for x in vec.idf_],
-        "ngramRange": list(vec.ngram_range),
+        "idf": idf,
+        "ngramRange": ngram_range,
+        "wordFeatureCount": word_count,
+        "charVocabulary": char_vocab,
+        "charIdf": char_idf,
+        "charNgramRange": char_ngram_range,
         "evaluation": eval_data,
     }
     if hasattr(clf, "coef_") and hasattr(clf, "intercept_"):
@@ -100,18 +123,24 @@ def main():
     y_train, y_test = y.iloc[train_idx], y.iloc[test_idx]
     g_train = groups.iloc[train_idx]
 
+    def fabriquer_vecteurs():
+        return FeatureUnion([
+            ("word", TfidfVectorizer(lowercase=True, strip_accents="unicode", ngram_range=(1, 2), min_df=1, sublinear_tf=True)),
+            ("char", TfidfVectorizer(lowercase=True, strip_accents="unicode", analyzer="char_wb", ngram_range=(3, 5), min_df=3, sublinear_tf=True)),
+        ])
+
     # 3. Comparaison de 3 modeles en validation croisee 5-fold groupee/stratifiee (CM2)
     candidats = {
         "Naive Bayes (MultinomialNB)": Pipeline([
-            ("tfidf", TfidfVectorizer(lowercase=True, strip_accents="unicode", ngram_range=(1, 2), min_df=1, sublinear_tf=True)),
+            ("tfidf", fabriquer_vecteurs()),
             ("clf", MultinomialNB(alpha=0.5)),
         ]),
         "Régression Logistique": Pipeline([
-            ("tfidf", TfidfVectorizer(lowercase=True, strip_accents="unicode", ngram_range=(1, 2), min_df=1, sublinear_tf=True)),
-            ("clf", LogisticRegression(max_iter=1000, C=2.5, random_state=42)),
+            ("tfidf", fabriquer_vecteurs()),
+            ("clf", LogisticRegression(max_iter=1500, C=2.5, random_state=42)),
         ]),
         "Forêt Aléatoire": Pipeline([
-            ("tfidf", TfidfVectorizer(lowercase=True, strip_accents="unicode", ngram_range=(1, 2), min_df=1, sublinear_tf=True)),
+            ("tfidf", fabriquer_vecteurs()),
             ("clf", RandomForestClassifier(n_estimators=200, max_depth=16, random_state=42)),
         ]),
     }

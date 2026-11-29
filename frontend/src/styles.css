@@ -897,6 +897,17 @@ button.primaire {
   font-weight: 700;
 }
 
+.badge-anomalie {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .badge-service {
   background: #f1f5f9;
   color: #334155;
@@ -2793,9 +2804,11 @@ body {
 }
 
 :root[data-theme='dark'] .badge.A_COMPLETER,
-:root[data-theme='dark'] .badge.RECU {
+:root[data-theme='dark'] .badge.RECU,
+:root[data-theme='dark'] .badge-anomalie {
   background: rgba(217, 119, 6, 0.28);
   color: #fde68a;
+  border-color: rgba(245, 158, 11, 0.45);
 }
 
 :root[data-theme='dark'] .badge.REFUSE,

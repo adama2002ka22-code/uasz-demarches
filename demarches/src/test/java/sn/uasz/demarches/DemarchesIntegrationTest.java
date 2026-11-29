@@ -97,6 +97,31 @@ class DemarchesIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.dataset_lignes").value(420));
 
+        // 6b. Manquements ajoutes : tolerance SMS char_wb, estimation delai, anomalies & pilotage IA
+        mvc.perform(post("/api/ia/orienter")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"texte\":\"bjr jai bsoin dune atestasion de reussite\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categorie").value("ATTESTATION"));
+
+        mvc.perform(get("/api/ia/estimer-delai").param("typeDemande", "BOURSE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.delaiEstimeJours").isNumber())
+                .andExpect(jsonPath("$.niveauCharge").isNotEmpty());
+
+        mvc.perform(get("/api/ia/pilotage")
+                        .header("Authorization", "Bearer " + tokenAdmin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.previsionCharge.dossiersOuverts").isNumber())
+                .andExpect(jsonPath("$.equiteParUfr").isArray())
+                .andExpect(jsonPath("$.anomaliesActives").isNotEmpty())
+                .andExpect(jsonPath("$.journalAudit").isNotEmpty());
+
+        mvc.perform(get("/api/dossiers/2")
+                        .header("Authorization", "Bearer " + tokenEtudiant))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.delaiEstimeJours").isNumber());
+
         mvc.perform(get("/api/iot/etat"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.simule").value(true));

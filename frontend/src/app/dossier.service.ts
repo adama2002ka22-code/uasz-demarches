@@ -3,9 +3,11 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API } from './auth.service';
 import {
+  DelaiEstimationDto,
   Dossier,
   ImportCsvResult,
   NotificationsResponse,
+  PilotageIaDto,
   ProcedureDto,
   StatsResponse,
   Statut,
@@ -242,6 +244,15 @@ export class DossierService {
 
   iaSupprimerConnaissance(id: number): Observable<void> {
     return this.http.delete<void>(`${API}/ia/connaissances/${id}`);
+  }
+
+  iaEstimerDelai(typeDemande: string): Observable<DelaiEstimationDto> {
+    const params = new HttpParams().set('typeDemande', typeDemande);
+    return this.http.get<DelaiEstimationDto>(`${API}/ia/estimer-delai`, { params });
+  }
+
+  iaPilotage(): Observable<PilotageIaDto> {
+    return this.http.get<PilotageIaDto>(`${API}/ia/pilotage`);
   }
 
   // ========== IoT (Guichet & Archives) ==========

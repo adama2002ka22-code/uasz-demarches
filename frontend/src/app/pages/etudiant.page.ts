@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService, messageErreur } from '../auth.service';
 import { DossierService } from '../dossier.service';
 import {
+  DelaiEstimationDto,
   Dossier,
   NotificationDto,
   ProcedureDto,
@@ -44,6 +45,15 @@ import {
           </button>
           <a class="btn topbar-btn" routerLink="/guichet">Guichet Live</a>
           <a class="btn topbar-btn" routerLink="/verifier">Vérifier QR</a>
+          <a
+            class="btn topbar-btn"
+            href="https://chatboot-s3kx.onrender.com/assistant"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Ouvrir la page plein écran du chatbot Aide UASZ"
+          >
+            💬 Aide UASZ
+          </a>
           <button class="btn topbar-btn" type="button" (click)="auth.deconnexion()">Déconnexion</button>
         </div>
       </div>
@@ -218,6 +228,9 @@ import {
                   </div>
                   <div class="discret">
                     Dossier #{{ d.id }} · {{ d.serviceCompetent }} · {{ d.dateDepot | date: 'dd/MM/yyyy' }}
+                    @if (d.statut !== 'ACCEPTE' && d.statut !== 'REFUSE') {
+                      · <strong>⏱️ Délai estimé IA : ~{{ d.delaiEstimeJours }} j</strong>
+                    }
                   </div>
                   <div class="mini-progress-wrap">
                     <div class="mini-progress">
@@ -288,7 +301,7 @@ import {
               id="type"
               name="type"
               [ngModel]="typeChoisi()"
-              (ngModelChange)="typeChoisi.set($event)"
+              (ngModelChange)="changerTypeDemande($event)"
             >
               @for (p of catalogue(); track p.code) {
                 <option [value]="p.code">{{ p.libelle }}</option>
@@ -299,6 +312,15 @@ import {
               <p class="discret" style="margin-top: 8px">
                 {{ proc.serviceCompetent }} · Délai habituel : <strong>{{ proc.delaiJours }} jour(s)</strong>
               </p>
+              @if (delaiEstime(); as est) {
+                <div class="info" style="margin-top: 8px; margin-bottom: 8px">
+                  <span>
+                    <strong>⏱️ Délai estimé IA : {{ est.delaiEstimeJours }} jour(s)</strong>
+                    (Charge {{ est.niveauCharge }} · {{ est.dossiersEnAttenteService }} dossier(s) en attente) —
+                    {{ est.explication }}
+                  </span>
+                </div>
+              }
               <div class="chips-preview">
                 <span>Pièces à joindre :</span>
                 @for (piece of proc.piecesRequises; track piece) {
@@ -566,6 +588,7 @@ export class EtudiantPage implements OnInit {
 
   erreur = signal('');
   conseilIa = signal('');
+  delaiEstime = signal<DelaiEstimationDto | null>(null);
   iaEnCours = signal(false);
   chargement = signal(true);
   creation = signal(false);
@@ -628,11 +651,26 @@ export class EtudiantPage implements OnInit {
   }
 
   ouvrirNouvelleDemande(code?: string): void {
-    if (code) {
-      this.typeChoisi.set(code);
+    const cible = code || this.typeChoisi();
+    if (cible) {
+      this.typeChoisi.set(cible);
+      this.chargerEstimationDelai(cible);
     }
     this.conseilIa.set('');
     this.vue.set('NOUVEAU');
+  }
+
+  changerTypeDemande(code: string): void {
+    this.typeChoisi.set(code);
+    this.chargerEstimationDelai(code);
+  }
+
+  private chargerEstimationDelai(code: string): void {
+    if (!code) return;
+    this.service.iaEstimerDelai(code).subscribe({
+      next: (est) => this.delaiEstime.set(est),
+      error: () => this.delaiEstime.set(null),
+    });
   }
 
   compteurStatut(s: Statut): number {
@@ -707,6 +745,7 @@ export class EtudiantPage implements OnInit {
         const pct = Math.round(res.confiance * 100);
         if (res.categorie && !res.verificationHumaineRequise) {
           this.typeChoisi.set(res.categorie);
+          this.chargerEstimationDelai(res.categorie);
           this.conseilIa.set(
             `Suggestion IA (${pct} % de confiance) : démarche pré-sélectionnée → ${res.serviceCompetent}.`
           );

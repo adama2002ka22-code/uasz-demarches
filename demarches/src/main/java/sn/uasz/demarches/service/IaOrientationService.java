@@ -29,6 +29,11 @@ public class IaOrientationService {
     private Map<String, String> services = Map.of();
     private Map<String, Integer> vocabulary = Map.of();
     private double[] idf = new double[0];
+    private int wordFeatureCount = 0;
+    private Map<String, Integer> charVocabulary = Map.of();
+    private double[] charIdf = new double[0];
+    private int charMinN = 3;
+    private int charMaxN = 5;
     private double[][] coef = new double[0][0];
     private double[] intercept = new double[0];
     private JsonNode evaluationNode;
@@ -57,6 +62,18 @@ public class IaOrientationService {
                 JsonNode idfNode = root.path("idf");
                 idf = new double[idfNode.size()];
                 for (int i = 0; i < idfNode.size(); i++) idf[i] = idfNode.get(i).asDouble();
+                wordFeatureCount = root.has("wordFeatureCount") ? root.get("wordFeatureCount").asInt() : idf.length;
+
+                charVocabulary = new HashMap<>();
+                root.path("charVocabulary").fields().forEachRemaining(e -> charVocabulary.put(e.getKey(), e.getValue().asInt()));
+                JsonNode charIdfNode = root.path("charIdf");
+                charIdf = new double[charIdfNode.size()];
+                for (int i = 0; i < charIdfNode.size(); i++) charIdf[i] = charIdfNode.get(i).asDouble();
+                JsonNode charRange = root.path("charNgramRange");
+                if (charRange.isArray() && charRange.size() == 2) {
+                    charMinN = charRange.get(0).asInt(3);
+                    charMaxN = charRange.get(1).asInt(5);
+                }
 
                 JsonNode coefNode = root.path("coef");
                 coef = new double[coefNode.size()][];
@@ -103,37 +120,41 @@ public class IaOrientationService {
         Matcher m = TOKEN_PATTERN.matcher(sansAccents);
         while (m.find()) mots.add(m.group());
 
-        Map<Integer, Integer> counts = new HashMap<>();
+        Map<Integer, Integer> wordCounts = new HashMap<>();
         for (int i = 0; i < mots.size(); i++) {
             Integer idx1 = vocabulary.get(mots.get(i));
-            if (idx1 != null) counts.merge(idx1, 1, Integer::sum);
+            if (idx1 != null) wordCounts.merge(idx1, 1, Integer::sum);
             if (i + 1 < mots.size()) {
                 Integer idx2 = vocabulary.get(mots.get(i) + " " + mots.get(i + 1));
-                if (idx2 != null) counts.merge(idx2, 1, Integer::sum);
+                if (idx2 != null) wordCounts.merge(idx2, 1, Integer::sum);
             }
         }
 
-        if (counts.isEmpty()) {
+        // 1b. N-grammes de caracteres (char_wb) pour tolerer les fautes de frappe / style SMS
+        Map<Integer, Integer> charCounts = new HashMap<>();
+        if (!charVocabulary.isEmpty()) {
+            String compact = sansAccents.replaceAll("\\s+", " ").trim();
+            for (String token : compact.split(" ")) {
+                if (token.isEmpty()) continue;
+                String padded = " " + token + " ";
+                int len = padded.length();
+                for (int n = charMinN; n <= charMaxN; n++) {
+                    for (int i = 0; i <= len - n; i++) {
+                        Integer cidx = charVocabulary.get(padded.substring(i, i + n));
+                        if (cidx != null) charCounts.merge(cidx, 1, Integer::sum);
+                    }
+                }
+            }
+        }
+
+        if (wordCounts.isEmpty() && charCounts.isEmpty()) {
             return new PredictionResult(
                     null, "Scolarité Centrale", 0.0, true, List.of(), "hors-vocabulaire");
         }
 
-        // 2. TF-IDF avec sublinear_tf=True et normalisation L2
-        Map<Integer, Double> tfidf = new HashMap<>();
-        double normSq = 0.0;
-        for (Map.Entry<Integer, Integer> e : counts.entrySet()) {
-            int idx = e.getKey();
-            double tf = 1.0 + Math.log(e.getValue());
-            double val = tf * idf[idx];
-            tfidf.put(idx, val);
-            normSq += val * val;
-        }
-        double norm = Math.sqrt(normSq);
-        if (norm > 0) {
-            for (Map.Entry<Integer, Double> e : tfidf.entrySet()) {
-                e.setValue(e.getValue() / norm);
-            }
-        }
+        // 2. TF-IDF separes (mots + char_wb) avec sublinear_tf=True et normalisation L2 chacun (FeatureUnion)
+        Map<Integer, Double> wordTfidf = normaliserTfidf(wordCounts, idf);
+        Map<Integer, Double> charTfidf = normaliserTfidf(charCounts, charIdf);
 
         // 3. Scores lineaires + Softmax
         double[] logits = new double[classes.size()];
@@ -141,8 +162,12 @@ public class IaOrientationService {
         for (int c = 0; c < classes.size(); c++) {
             double score = intercept[c];
             double[] w = coef[c];
-            for (Map.Entry<Integer, Double> e : tfidf.entrySet()) {
-                score += w[e.getKey()] * e.getValue();
+            for (Map.Entry<Integer, Double> e : wordTfidf.entrySet()) {
+                if (e.getKey() < w.length) score += w[e.getKey()] * e.getValue();
+            }
+            for (Map.Entry<Integer, Double> e : charTfidf.entrySet()) {
+                int globalIdx = wordFeatureCount + e.getKey();
+                if (globalIdx < w.length) score += w[globalIdx] * e.getValue();
             }
             logits[c] = score;
             if (score > maxLogit) maxLogit = score;
@@ -173,6 +198,27 @@ public class IaOrientationService {
                 alts.subList(0, Math.min(3, alts.size())),
                 "sklearn-tfidf-logreg"
         );
+    }
+
+    private Map<Integer, Double> normaliserTfidf(Map<Integer, Integer> counts, double[] idfArr) {
+        Map<Integer, Double> tfidf = new HashMap<>();
+        if (counts.isEmpty() || idfArr.length == 0) return tfidf;
+        double normSq = 0.0;
+        for (Map.Entry<Integer, Integer> e : counts.entrySet()) {
+            int idx = e.getKey();
+            if (idx >= idfArr.length) continue;
+            double tf = 1.0 + Math.log(e.getValue());
+            double val = tf * idfArr[idx];
+            tfidf.put(idx, val);
+            normSq += val * val;
+        }
+        double norm = Math.sqrt(normSq);
+        if (norm > 0) {
+            for (Map.Entry<Integer, Double> e : tfidf.entrySet()) {
+                e.setValue(e.getValue() / norm);
+            }
+        }
+        return tfidf;
     }
 
     public double getSeuilConfiance() {

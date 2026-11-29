@@ -33,6 +33,7 @@ public class DossierService {
     private final StockageService stockage;
     private final NotificationService notifications;
     private final IaOrientationService iaOrientation;
+    private final IaAnalyseAvanceeService analyseAvancee;
 
     public DossierService(DossierRepository dossierRepo,
                           HistoriqueStatutRepository historiqueRepo,
@@ -40,7 +41,8 @@ public class DossierService {
                           ReglesVerification regles,
                           StockageService stockage,
                           NotificationService notifications,
-                          IaOrientationService iaOrientation) {
+                          IaOrientationService iaOrientation,
+                          IaAnalyseAvanceeService analyseAvancee) {
         this.dossierRepo = dossierRepo;
         this.historiqueRepo = historiqueRepo;
         this.utilisateurRepo = utilisateurRepo;
@@ -48,6 +50,7 @@ public class DossierService {
         this.stockage = stockage;
         this.notifications = notifications;
         this.iaOrientation = iaOrientation;
+        this.analyseAvancee = analyseAvancee;
     }
 
     public Utilisateur utilisateur(String email) {
@@ -180,6 +183,9 @@ public class DossierService {
                 && d.getEtudiant().getMatricule() != null
                 && !d.getEtudiant().getMatricule().isBlank();
         boolean eligibleAutoValidation = etudiantOfficiel && "CERTIFICAT_SCOLARITE".equals(d.getTypeDemande());
+        long chargeSrv = analyseAvancee.compterOuvertsParService(d.getServiceCompetent());
+        int delaiEst = analyseAvancee.estimerDelaiDossier(d, regles.trouverProcedure(d.getTypeDemande()).orElse(null), 0, chargeSrv);
+        String ufrEtu = d.getEtudiant() != null ? d.getEtudiant().getUfr() : null;
 
         if (eligibleAutoValidation) {
             d.setDateDecision(LocalDateTime.now());
@@ -190,6 +196,16 @@ public class DossierService {
                 d.setCodeVerification(genererCode(d.getId()));
             }
             changerStatut(d, StatutDossier.ACCEPTE, acteur);
+            analyseAvancee.enregistrerAudit(
+                    "AUTO_VALIDATION",
+                    texteAnalyse,
+                    pred.categorie() != null ? pred.categorie() : d.getTypeDemande(),
+                    d.getServiceCompetent(),
+                    pred.confiance(),
+                    "automatique",
+                    0,
+                    ufrEtu
+            );
             notifications.notifier(d.getEtudiant(), d.getId(),
                     "Dossier #" + d.getId() + " validé automatiquement par l'IA !",
                     "Votre certificat de scolarité officiel avec QR code (" + d.getCodeVerification() + ") est prêt en PDF.");
@@ -199,6 +215,16 @@ public class DossierService {
         d.setMotifDecision("Pré-contrôle IA favorable (confiance " + confiancePct
                 + " %) : dossier complet, transmis à " + d.getServiceCompetent() + " pour validation humaine finale.");
         changerStatut(d, StatutDossier.EN_EXAMEN, acteur);
+        analyseAvancee.enregistrerAudit(
+                "PRE_CONTROLE",
+                texteAnalyse,
+                pred.categorie() != null ? pred.categorie() : d.getTypeDemande(),
+                d.getServiceCompetent(),
+                pred.confiance(),
+                "agent",
+                delaiEst,
+                ufrEtu
+        );
         notifications.notifier(d.getEtudiant(), d.getId(),
                 "Dossier #" + d.getId() + " pré-validé par l'IA et transmis",
                 "Toutes les pièces sont conformes. Votre dossier est en cours de validation finale (" + d.getServiceCompetent() + ").");

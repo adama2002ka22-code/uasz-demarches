@@ -53,8 +53,8 @@ public class SecurityConfig {
                 // API publique & IA
                 .requestMatchers("/api/auth/**", "/api/catalogue/**", "/api/public/**", "/h2-console/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/ia/orienter", "/api/ia/chat").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/ia/metriques", "/api/ia/seuil", "/api/ia/connaissances").permitAll()
-                .requestMatchers("/api/ia/seuil", "/api/ia/connaissances/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/ia/metriques", "/api/ia/seuil", "/api/ia/connaissances", "/api/ia/estimer-delai").permitAll()
+                .requestMatchers("/api/ia/pilotage", "/api/ia/seuil", "/api/ia/connaissances/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/iot/etat").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/iot/mesures").permitAll()
                 .requestMatchers("/api/iot/tickets/appeler", "/api/iot/simuler").hasAnyRole("AGENT", "ADMIN")

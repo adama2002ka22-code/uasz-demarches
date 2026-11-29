@@ -134,9 +134,14 @@ import {
                       }
                     </div>
                   </div>
-                  @if (d.enRetard) {
-                    <span class="badge-retard">Retard</span>
-                  }
+                  <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap">
+                    @if (d.anomalieDetectee) {
+                      <span class="badge-anomalie">⚠️ Alerte {{ d.scoreAnomalie }}</span>
+                    }
+                    @if (d.enRetard) {
+                      <span class="badge-retard">Retard</span>
+                    }
+                  </div>
                 </div>
               }
             </div>
@@ -156,10 +161,22 @@ import {
                   @if (d.etudiantFiliere) {
                     · {{ d.etudiantFiliere }}
                   }
+                  @if (d.statut !== 'ACCEPTE' && d.statut !== 'REFUSE') {
+                    · ⏱️ Délai estimé IA : ~{{ d.delaiEstimeJours }} j
+                  }
                 </p>
               </div>
               <span [class]="'badge ' + d.statut">{{ libelleStatut(d.statut) }}</span>
             </div>
+
+            @if (d.anomalieDetectee) {
+              <div class="note" style="margin-bottom: 12px">
+                <span>
+                  <strong>⚠️ Signalement IA (score {{ d.scoreAnomalie }}/100) :</strong>
+                  {{ d.motifAnomalie }} — Vérification attentive recommandée avant décision.
+                </span>
+              </div>
+            }
 
             @if (d.commentaireEtudiant) {
               <div class="info" style="margin-bottom: 12px">

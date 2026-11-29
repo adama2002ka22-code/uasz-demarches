@@ -135,6 +135,28 @@ public class ChatbotService {
                             List.of("Quelles pièces fournir ?", "Quelles sont les étapes ?", "Merci !")
                     );
                 }
+                if (contient(q, "frais", "tarif", "tarifs", "prix", "cout", "coute", "montant", "combien ca coute", "payant", "gratuit")
+                        && !mentionneAutreDemarche(q)) {
+                    return new ChatResponse(
+                            "ℹ️ Transparence sur les frais — « " + ctxProc.getLibelle() + " »\n\n"
+                                    + "Les frais et droits administratifs exacts ne sont pas publiés automatiquement dans cette base afin d'éviter toute erreur.\n"
+                                    + "• Service compétent : " + ctxProc.getServiceCompetent() + "\n"
+                                    + "• Rapproche-toi de la Scolarité Centrale ou de l'Agence Comptable pour confirmation officielle.",
+                            ctxProc.getCode(), ctxProc.getLibelle(), ctxProc.getServiceCompetent(), 0.96, true,
+                            List.of("Quelles pièces fournir ?", "Quelles sont les étapes ?", "Horaires des services")
+                    );
+                }
+                if (contient(q, "conditions", "condition", "eligible", "eligibilite", "criteres", "critere", "qui peut")
+                        && !mentionneAutreDemarche(q)) {
+                    return new ChatResponse(
+                            "ℹ️ Conditions d'éligibilité — « " + ctxProc.getLibelle() + " »\n\n"
+                                    + "Les critères précis d'attribution relèvent de la validation officielle du service "
+                                    + ctxProc.getServiceCompetent() + ".\n"
+                                    + "• Pour un dossier complet, vérifie d'abord les pièces requises et ton statut d'inscription régulière à l'UASZ.",
+                            ctxProc.getCode(), ctxProc.getLibelle(), ctxProc.getServiceCompetent(), 0.95, true,
+                            List.of("Quelles pièces fournir ?", "Quel est le délai ?", "Horaires des services")
+                    );
+                }
             }
         }
 
@@ -302,14 +324,36 @@ public class ChatbotService {
             );
         }
 
-        // 12. Inscription / Connexion / Carte étudiant
-        if (contient(q, "inscription administrative", "inscription pedagogique", "connecter", "connexion", "mot de passe", "carte", "matricule", "inscription", "compte")) {
+        // 12. Inscription / Réinscription / Connexion / Carte étudiant (distinction claire kb Hawa)
+        if (contient(q, "inscription administrative", "reinscription", "re-inscription", "inscription annuelle", "renouveler mon inscription", "certificat d'inscription")) {
             return new ChatResponse(
-                    "🔐 Inscription & Connexion UASZ\n\n"
-                            + "• Inscription administrative : paiement des frais (quittance) puis validation à la Scolarité Centrale.\n"
-                            + "• Connexion plateforme : aucun compte à créer — utilise ton e-mail @uasz.sn et ton n° de carte étudiant comme mot de passe initial.",
+                    "📝 Inscription administrative / Réinscription UASZ\n\n"
+                            + "1. Vérifie ton dossier auprès du service des inscriptions (Scolarité Centrale).\n"
+                            + "2. Règle les droits auprès de l'Agence Comptable pour obtenir ta quittance.\n"
+                            + "3. Pièces usuelles : CNI, preuve d'admission ou carte de l'année précédente, quittance de paiement, photos d'identité.\n"
+                            + "4. Dépose ensuite ton « Certificat de scolarité » en ligne pour validation IA immédiate !",
+                    "CERTIFICAT_SCOLARITE", "Certificat de scolarité", "Scolarité Centrale", 0.95, false,
+                    List.of("Certificat de scolarité", "Première inscription", "Horaires des services")
+            );
+        }
+        if (contient(q, "inscription", "pre-inscription", "preinscription", "premiere inscription", "s'inscrire", "nouveau bachelier")) {
+            return new ChatResponse(
+                    "🎓 Première inscription / Préinscription à l'UASZ\n\n"
+                            + "1. Renseigne-toi sur la formation visée (4 UFR) et le calendrier officiel d'admission.\n"
+                            + "2. Pièces de base : pièce d'identité (CNI), acte de naissance, diplôme du baccalauréat (ou dernier diplôme), photos d'identité.\n"
+                            + "3. Après admission, finalise ton « Inscription administrative » pour activer ton statut étudiant.\n\n"
+                            + "⚠️ Les frais et dates exactes sont fixés chaque rentrée par le Rectorat / Scolarité Centrale.",
+                    derniereDemarche, null, "Scolarité Centrale", 0.93, false,
+                    List.of("Inscription administrative", "Les 4 UFR de l'UASZ", "Certificat de scolarité")
+            );
+        }
+        if (contient(q, "connecter", "connexion", "mot de passe", "carte", "matricule", "compte")) {
+            return new ChatResponse(
+                    "🔐 Connexion plateforme UASZ Démarches\n\n"
+                            + "• Aucun compte à créer : utilise ton e-mail @uasz.sn et ton numéro de carte étudiant (matricule) comme mot de passe initial.\n"
+                            + "• En cas de perte de carte ou mot de passe oublié après modification, contacte la Scolarité Centrale.",
                     derniereDemarche, null, "Scolarité Centrale", null, false,
-                    List.of("Certificat de scolarité", "Attestation de réussite", "Horaires des services")
+                    List.of("Certificat de scolarité", "Horaires des services")
             );
         }
 
@@ -419,6 +463,15 @@ public class ChatbotService {
         String noteAuto = "CERTIFICAT_SCOLARITE".equals(code)
                 ? "\n\n⚡ Validation express : dès que tes pièces sont jointes, l'IA peut valider ce certificat automatiquement !"
                 : "";
+        List<String> suggestions = new java.util.ArrayList<>(List.of("Quelles sont les étapes ?", "Quel service contacter ?"));
+        switch (code) {
+            case "ATTESTATION" -> suggestions.add("Relevé de notes");
+            case "RELEVE_NOTES" -> suggestions.add("Attestation de réussite");
+            case "BOURSE" -> suggestions.add("Aide sociale");
+            case "AIDE_SOCIALE" -> suggestions.add("Demande de bourse");
+            default -> suggestions.add("Liste des démarches");
+        }
+        suggestions.add("Merci !");
         String reponse = String.format(
                 "📌 %s\n\n• Service : %s\n• Délai max : %d jour(s)\n\nPièces exigées :\n%s%s\n\nSouhaites-tu voir les étapes détaillées ?",
                 proc.getLibelle(), proc.getServiceCompetent(), proc.getDelaiJours(), pieces, noteAuto
@@ -430,7 +483,7 @@ public class ChatbotService {
                 proc.getServiceCompetent(),
                 confiance,
                 false,
-                List.of("Quelles sont les étapes ?", "Quel service contacter ?", "Liste des démarches", "Merci !")
+                suggestions
         );
     }
 

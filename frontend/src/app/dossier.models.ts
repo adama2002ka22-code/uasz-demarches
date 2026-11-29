@@ -21,7 +21,11 @@ export interface Dossier {
   libelleDemande: string;
   serviceCompetent: string;
   delaiJours: number;
+  delaiEstimeJours: number;
   enRetard: boolean;
+  anomalieDetectee: boolean;
+  scoreAnomalie: number;
+  motifAnomalie: string | null;
   statut: Statut;
   dateDepot: string;
   dateLimite: string | null;
@@ -117,6 +121,61 @@ export interface ImportCsvResult {
   importes: number;
   ignores: number;
   erreurs: string[];
+}
+
+export interface DelaiEstimationDto {
+  typeDemande: string;
+  libelleDemande: string;
+  serviceCompetent: string;
+  delaiHabituelJours: number;
+  delaiEstimeJours: number;
+  dossiersEnAttenteService: number;
+  niveauCharge: string;
+  explication: string;
+}
+
+export interface PilotageIaDto {
+  previsionCharge: {
+    dossiersOuverts: number;
+    moyenneJour30j: number;
+    previsionDemain: number;
+    seuilAlertePic: number;
+    alertePic: boolean;
+    chargeParService: {
+      service: string;
+      dossiersOuverts: number;
+      delaiEstimeMoyen: number;
+      surcharge: boolean;
+    }[];
+  };
+  equiteParUfr: {
+    ufr: string;
+    totalDossiers: number;
+    tauxValidePct: number;
+    delaiEstimeMoyen: number;
+    nbAnomalies: number;
+  }[];
+  anomaliesActives: {
+    dossierId: number;
+    libelleDemande: string;
+    serviceCompetent: string;
+    ufr: string;
+    scoreAnomalie: number;
+    motifAnomalie: string;
+    statut: Statut;
+  }[];
+  journalAudit: {
+    id: number;
+    horodatage: string;
+    source: string;
+    texteTronque: string;
+    categoriePredite: string;
+    serviceCompetent: string | null;
+    confiance: number;
+    decision: string;
+    delaiEstimeJours: number | null;
+    ufr: string | null;
+  }[];
 }
 
 const STATUTS: Record<string, string> = {

@@ -1,85 +1,85 @@
 texte_demande,categorie_reelle,categorie_predite,confiance,correct
-"Salut, document officiel récapitulant mes notes de Licence 2 pour mon dossier",RELEVE_NOTES,RELEVE_NOTES,0.3219,True
-"Bonjour la scolarite, comment obtenir le justificatif prouvant que je suis inscrit cette annee en Droit",CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.3366,True
-"Salut, je veux deposer une demande de bourse nationale avant vendredi",BOURSE,BOURSE,0.5402,True
-Urgent : aide financière sous forme de bourse nationale en Médecine UFR-2S,BOURSE,BOURSE,0.4259,True
-"Bonsoir, aide financière sous forme de bourse nationale à l'UFR-LASHU",BOURSE,BOURSE,0.4041,True
-"Bonsoir, comment beneficier d'un accompagnement social etudiant",AIDE_SOCIALE,AIDE_SOCIALE,0.4082,True
-"Excusez-moi, document tripartite entre l'entreprise, l'étudiant et l'UASZ en Médecine UFR-2S",CONVENTION_STAGE,CERTIFICAT_SCOLARITE,0.3209,False
-"Bonsoir, comment faire une demande d'aide au service social de l'UASZ rapidement svp",AIDE_SOCIALE,AIDE_SOCIALE,0.3633,True
-demande de révision de note transmise au jury d'examen en Droit,RECLAMATION_NOTE,RECLAMATION_NOTE,0.3361,True
-"Bonjour la scolarité, constitution du dossier d'attribution de bourse d'études rapidement svp",BOURSE,BOURSE,0.7719,True
-Urgent : signaler une erreur dans le calcul de ma moyenne de jury pour mon dossier,RECLAMATION_NOTE,RECLAMATION_NOTE,0.5136,True
-"Bonjour, faire établir mon papier de scolarité avec ma quittance pour mon dossier",CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.4158,True
-"Bonjour la scolarité, document officiel récapitulant mes notes de Licence 2 merci d'avance",RELEVE_NOTES,RELEVE_NOTES,0.2637,True
-certificat officiel de fréquentation universitaire avant vendredi,CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.2349,True
-"Madame, Monsieur, je souhaite telecharger le document prouvant ma reussite aux examens a l'UFR-ST",ATTESTATION,ATTESTATION,0.3829,True
-"Excusez-moi, je veux deposer une reclamation sur ma note d'examen a l'UFR-ST",RECLAMATION_NOTE,RECLAMATION_NOTE,0.5573,True
-"S'il vous plaît, imprimer mon certificat d'inscription pédagogique de l'année en cours",CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.3726,True
-"Bonjour, faire établir mon papier de scolarité avec ma quittance avant vendredi",CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.4534,True
-"S'il vous plaît, constitution du dossier d'attribution de bourse d'etudes a l'UFR-ST",BOURSE,BOURSE,0.7675,True
-"Bonsoir, besoin d'une attestation de fin de cycle signée en Médecine UFR-2S",ATTESTATION,ATTESTATION,0.2464,True
-"Bonjour, comment bénéficier d'un accompagnement social étudiant avant vendredi",AIDE_SOCIALE,AIDE_SOCIALE,0.3545,True
-"Bonjour la scolarité, dossier de stage avec lettre d'accueil et certificat pour mon dossier",CONVENTION_STAGE,CONVENTION_STAGE,0.5235,True
-"Excusez-moi, comment obtenir le justificatif prouvant que je suis inscrit cette année en Droit",CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.3337,True
-"Bonjour, erreur de report entre ma copie et le bulletin de notes en L3 L2I",RECLAMATION_NOTE,RELEVE_NOTES,0.2932,False
-"S'il vous plaît, retirer mon releve annuel signe par le jury d'examen en Droit",RELEVE_NOTES,RELEVE_NOTES,0.3202,True
-"Excusez-moi, obtenir l'accord tripartite pour mon stage de fin de cycle a l'UFR-ST",CONVENTION_STAGE,CONVENTION_STAGE,0.6505,True
-"S'il vous plaît, je souhaite obtenir mon releve de notes officiel pour 2025-2026",RELEVE_NOTES,RELEVE_NOTES,0.6585,True
-"Bonjour, je souhaite obtenir mon releve de notes officiel en Medecine UFR-2S",RELEVE_NOTES,RELEVE_NOTES,0.57,True
-j'ai ma lettre d'accueil d'entreprise pour valider mon stage en L3 L2I,CONVENTION_STAGE,CONVENTION_STAGE,0.6428,True
-"S'il vous plaît, demande de maintien de ma bourse après passage en niveau supérieur à l'UFR-ST",BOURSE,ATTESTATION,0.4023,False
-"Salut, je souhaite télécharger le document prouvant ma réussite aux examens avant vendredi",ATTESTATION,ATTESTATION,0.35,True
-"Excusez-moi, retirer mon releve annuel signe par le jury d'examen en Droit",RELEVE_NOTES,RELEVE_NOTES,0.2623,True
-"Bonjour la scolarité, aide financière sous forme de bourse nationale",BOURSE,BOURSE,0.5186,True
-"Bonjour, obtenir l'accord tripartite pour mon stage de fin de cycle en Droit",CONVENTION_STAGE,CONVENTION_STAGE,0.6224,True
-"S'il vous plaît, comment beneficier d'un accompagnement social etudiant en Medecine UFR-2S",AIDE_SOCIALE,AIDE_SOCIALE,0.2727,True
-"Bonjour, je souhaite obtenir mon relevé de notes officiel à l'UFR-LASHU",RELEVE_NOTES,RELEVE_NOTES,0.6629,True
-"Bonjour, imprimer mon certificat d'inscription pédagogique de l'année en cours en MIO UFR-SES",CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.3541,True
-"S'il vous plaît, demande de bulletin officiel des résultats d'examen en Médecine UFR-2S",RELEVE_NOTES,RELEVE_NOTES,0.2258,True
-besoin du document de réussite pour mon dossier de candidature Master à l'UFR-ST,ATTESTATION,ATTESTATION,0.3095,True
-"S'il vous plaît, demande de révision de note transmise au jury d'examen en Médecine UFR-2S",RECLAMATION_NOTE,RECLAMATION_NOTE,0.3048,True
-"S'il vous plaît, constitution du dossier d'attribution de bourse d'études avant vendredi",BOURSE,BOURSE,0.7602,True
-"S'il vous plaît, j'ai des difficultés financières pour mon logement et ma nourriture à l'UFR-ST",AIDE_SOCIALE,BOURSE,0.1817,False
-"Madame, Monsieur, signaler une erreur dans le calcul de ma moyenne de jury à l'UFR-ST",RECLAMATION_NOTE,RECLAMATION_NOTE,0.6248,True
-faire etablir mon papier de scolarite avec ma quittance en MIO UFR-SES,CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.4782,True
-"Salut, comment faire une demande d'aide au service social de l'UASZ en Médecine UFR-2S",AIDE_SOCIALE,BOURSE,0.3101,False
-"Madame, Monsieur, certificat officiel de fréquentation universitaire à l'UFR-ST",CERTIFICAT_SCOLARITE,ATTESTATION,0.2321,False
-"Excusez-moi, erreur de report entre ma copie et le bulletin de notes à l'UFR-ST",RECLAMATION_NOTE,RECLAMATION_NOTE,0.3133,True
-"S'il vous plaît, j'ai validé ma Licence et j'ai besoin du papier officiel de succès merci d'avance",ATTESTATION,ATTESTATION,0.4104,True
-Urgent : je cherche une assistance financiere hors bourse nationale en L3 L2I,AIDE_SOCIALE,BOURSE,0.2733,False
-"Madame, Monsieur, certificat officiel de frequentation universitaire a l'UFR-LASHU",CERTIFICAT_SCOLARITE,ATTESTATION,0.1961,False
-"Bonsoir, demande de bulletin officiel des résultats d'examen avant vendredi",RELEVE_NOTES,RECLAMATION_NOTE,0.2133,False
-"Bonjour, j'ai valide ma Licence et j'ai besoin du papier officiel de succes en L3 L2I",ATTESTATION,ATTESTATION,0.4833,True
-Urgent : je souhaite telecharger le document prouvant ma reussite aux examens en MIO UFR-SES,ATTESTATION,ATTESTATION,0.3787,True
-Urgent : demande de maintien de ma bourse après passage en niveau supérieur pour mon dossier,BOURSE,ATTESTATION,0.3768,False
-"S'il vous plaît, demande de révision de note transmise au jury d'examen à l'UFR-ST",RECLAMATION_NOTE,RECLAMATION_NOTE,0.382,True
-"Excusez-moi, dossier de stage avec lettre d'accueil et certificat pour mon dossier",CONVENTION_STAGE,CONVENTION_STAGE,0.5144,True
-"Bonjour la scolarité, imprimer mon certificat d'inscription pédagogique de l'année en cours à l'UFR-LASHU",CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.4116,True
-"document tripartite entre l'entreprise, l'étudiant et l'UASZ",CONVENTION_STAGE,CERTIFICAT_SCOLARITE,0.3763,False
-"Madame, Monsieur, demande de bulletin officiel des résultats d'examen pour mon dossier",RELEVE_NOTES,RECLAMATION_NOTE,0.2427,False
-Urgent : je cherche une assistance financiere hors bourse nationale pour mon dossier,AIDE_SOCIALE,BOURSE,0.3537,False
-Urgent : je veux déposer une réclamation sur ma note d'examen en Droit,RECLAMATION_NOTE,RECLAMATION_NOTE,0.533,True
-"Madame, Monsieur, j'ai des difficultés financières pour mon logement et ma nourriture à l'UFR-ST",AIDE_SOCIALE,BOURSE,0.2021,False
-"Excusez-moi, signaler une erreur dans le calcul de ma moyenne de jury en Médecine UFR-2S",RECLAMATION_NOTE,RECLAMATION_NOTE,0.4905,True
-"Madame, Monsieur, je veux déposer une réclamation sur ma note d'examen pour mon dossier",RECLAMATION_NOTE,RECLAMATION_NOTE,0.5582,True
-"Bonjour la scolarité, demande de maintien de ma bourse après passage en niveau supérieur pour cette année",BOURSE,ATTESTATION,0.4007,False
-"S'il vous plaît, erreur de report entre ma copie et le bulletin de notes en MIO UFR-SES",RECLAMATION_NOTE,RELEVE_NOTES,0.3255,False
-"Bonjour, je cherche une assistance financière hors bourse nationale",AIDE_SOCIALE,BOURSE,0.2814,False
-j'ai validé ma Licence et j'ai besoin du papier officiel de succès à l'UFR-ST,ATTESTATION,ATTESTATION,0.4365,True
-"Excusez-moi, besoin d'une attestation de fin de cycle signee merci d'avance",ATTESTATION,ATTESTATION,0.2894,True
-Urgent : besoin d'une attestation de fin de cycle signee,ATTESTATION,ATTESTATION,0.3442,True
-"Excusez-moi, j'ai des difficultés financières pour mon logement et ma nourriture à l'UFR-LASHU",AIDE_SOCIALE,AIDE_SOCIALE,0.2626,True
-"Madame, Monsieur, comment faire une demande d'aide au service social de l'UASZ en Médecine UFR-2S",AIDE_SOCIALE,BOURSE,0.3409,False
-"Madame, Monsieur, je veux deposer une demande de bourse nationale merci d'avance",BOURSE,BOURSE,0.5723,True
-"Salut, obtenir l'accord tripartite pour mon stage de fin de cycle à l'UFR-LASHU",CONVENTION_STAGE,CONVENTION_STAGE,0.6786,True
-"Salut, je veux déposer une demande de bourse nationale en Droit",BOURSE,BOURSE,0.4973,True
-comment obtenir le justificatif prouvant que je suis inscrit cette année en Droit,CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.3474,True
-"S'il vous plaît, besoin du document de réussite pour mon dossier de candidature Master en MIO UFR-SES",ATTESTATION,ATTESTATION,0.3347,True
-Urgent : besoin du document de réussite pour mon dossier de candidature Master,ATTESTATION,ATTESTATION,0.31,True
-"Excusez-moi, retirer mon relevé annuel signé par le jury d'examen en Médecine UFR-2S",RELEVE_NOTES,RELEVE_NOTES,0.2661,True
-"S'il vous plaît, j'ai ma lettre d'accueil d'entreprise pour valider mon stage avant vendredi",CONVENTION_STAGE,CONVENTION_STAGE,0.524,True
-"Bonjour la scolarité, document officiel récapitulant mes notes de Licence 2 pour 2025-2026",RELEVE_NOTES,ATTESTATION,0.3024,False
-"document tripartite entre l'entreprise, l'étudiant et l'UASZ rapidement svp",CONVENTION_STAGE,CERTIFICAT_SCOLARITE,0.3092,False
-"Bonsoir, j'ai ma lettre d'accueil d'entreprise pour valider mon stage en Droit",CONVENTION_STAGE,CONVENTION_STAGE,0.6347,True
-"Salut, dossier de stage avec lettre d'accueil et certificat en MIO UFR-SES",CONVENTION_STAGE,CONVENTION_STAGE,0.3982,True
+"Salut, document officiel récapitulant mes notes de Licence 2 pour mon dossier",RELEVE_NOTES,RELEVE_NOTES,0.4023,True
+"Bonjour la scolarite, comment obtenir le justificatif prouvant que je suis inscrit cette annee en Droit",CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.6284,True
+"Salut, je veux deposer une demande de bourse nationale avant vendredi",BOURSE,BOURSE,0.6813,True
+Urgent : aide financière sous forme de bourse nationale en Médecine UFR-2S,BOURSE,BOURSE,0.442,True
+"Bonsoir, aide financière sous forme de bourse nationale à l'UFR-LASHU",BOURSE,AIDE_SOCIALE,0.3916,False
+"Bonsoir, comment beneficier d'un accompagnement social etudiant",AIDE_SOCIALE,AIDE_SOCIALE,0.6611,True
+"Excusez-moi, document tripartite entre l'entreprise, l'étudiant et l'UASZ en Médecine UFR-2S",CONVENTION_STAGE,CERTIFICAT_SCOLARITE,0.3466,False
+"Bonsoir, comment faire une demande d'aide au service social de l'UASZ rapidement svp",AIDE_SOCIALE,AIDE_SOCIALE,0.5251,True
+demande de révision de note transmise au jury d'examen en Droit,RECLAMATION_NOTE,RECLAMATION_NOTE,0.47,True
+"Bonjour la scolarité, constitution du dossier d'attribution de bourse d'études rapidement svp",BOURSE,BOURSE,0.8242,True
+Urgent : signaler une erreur dans le calcul de ma moyenne de jury pour mon dossier,RECLAMATION_NOTE,RECLAMATION_NOTE,0.6149,True
+"Bonjour, faire établir mon papier de scolarité avec ma quittance pour mon dossier",CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.4524,True
+"Bonjour la scolarité, document officiel récapitulant mes notes de Licence 2 merci d'avance",RELEVE_NOTES,ATTESTATION,0.3461,False
+certificat officiel de fréquentation universitaire avant vendredi,CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.3401,True
+"Madame, Monsieur, je souhaite telecharger le document prouvant ma reussite aux examens a l'UFR-ST",ATTESTATION,ATTESTATION,0.5121,True
+"Excusez-moi, je veux deposer une reclamation sur ma note d'examen a l'UFR-ST",RECLAMATION_NOTE,RECLAMATION_NOTE,0.7854,True
+"S'il vous plaît, imprimer mon certificat d'inscription pédagogique de l'année en cours",CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.5804,True
+"Bonjour, faire établir mon papier de scolarité avec ma quittance avant vendredi",CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.4918,True
+"S'il vous plaît, constitution du dossier d'attribution de bourse d'etudes a l'UFR-ST",BOURSE,BOURSE,0.8242,True
+"Bonsoir, besoin d'une attestation de fin de cycle signée en Médecine UFR-2S",ATTESTATION,ATTESTATION,0.2984,True
+"Bonjour, comment bénéficier d'un accompagnement social étudiant avant vendredi",AIDE_SOCIALE,AIDE_SOCIALE,0.6242,True
+"Bonjour la scolarité, dossier de stage avec lettre d'accueil et certificat pour mon dossier",CONVENTION_STAGE,CONVENTION_STAGE,0.5804,True
+"Excusez-moi, comment obtenir le justificatif prouvant que je suis inscrit cette année en Droit",CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.5959,True
+"Bonjour, erreur de report entre ma copie et le bulletin de notes en L3 L2I",RECLAMATION_NOTE,RECLAMATION_NOTE,0.3858,True
+"S'il vous plaît, retirer mon releve annuel signe par le jury d'examen en Droit",RELEVE_NOTES,RELEVE_NOTES,0.3245,True
+"Excusez-moi, obtenir l'accord tripartite pour mon stage de fin de cycle a l'UFR-ST",CONVENTION_STAGE,CONVENTION_STAGE,0.6921,True
+"S'il vous plaît, je souhaite obtenir mon releve de notes officiel pour 2025-2026",RELEVE_NOTES,RELEVE_NOTES,0.7927,True
+"Bonjour, je souhaite obtenir mon releve de notes officiel en Medecine UFR-2S",RELEVE_NOTES,RELEVE_NOTES,0.7321,True
+j'ai ma lettre d'accueil d'entreprise pour valider mon stage en L3 L2I,CONVENTION_STAGE,CONVENTION_STAGE,0.8059,True
+"S'il vous plaît, demande de maintien de ma bourse après passage en niveau supérieur à l'UFR-ST",BOURSE,ATTESTATION,0.4954,False
+"Salut, je souhaite télécharger le document prouvant ma réussite aux examens avant vendredi",ATTESTATION,ATTESTATION,0.4422,True
+"Excusez-moi, retirer mon releve annuel signe par le jury d'examen en Droit",RELEVE_NOTES,RELEVE_NOTES,0.2509,True
+"Bonjour la scolarité, aide financière sous forme de bourse nationale",BOURSE,BOURSE,0.5199,True
+"Bonjour, obtenir l'accord tripartite pour mon stage de fin de cycle en Droit",CONVENTION_STAGE,CONVENTION_STAGE,0.653,True
+"S'il vous plaît, comment beneficier d'un accompagnement social etudiant en Medecine UFR-2S",AIDE_SOCIALE,AIDE_SOCIALE,0.4816,True
+"Bonjour, je souhaite obtenir mon relevé de notes officiel à l'UFR-LASHU",RELEVE_NOTES,RELEVE_NOTES,0.7752,True
+"Bonjour, imprimer mon certificat d'inscription pédagogique de l'année en cours en MIO UFR-SES",CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.5454,True
+"S'il vous plaît, demande de bulletin officiel des résultats d'examen en Médecine UFR-2S",RELEVE_NOTES,RELEVE_NOTES,0.4652,True
+besoin du document de réussite pour mon dossier de candidature Master à l'UFR-ST,ATTESTATION,ATTESTATION,0.3859,True
+"S'il vous plaît, demande de révision de note transmise au jury d'examen en Médecine UFR-2S",RECLAMATION_NOTE,RECLAMATION_NOTE,0.4253,True
+"S'il vous plaît, constitution du dossier d'attribution de bourse d'études avant vendredi",BOURSE,BOURSE,0.814,True
+"S'il vous plaît, j'ai des difficultés financières pour mon logement et ma nourriture à l'UFR-ST",AIDE_SOCIALE,AIDE_SOCIALE,0.3478,True
+"Madame, Monsieur, signaler une erreur dans le calcul de ma moyenne de jury à l'UFR-ST",RECLAMATION_NOTE,RECLAMATION_NOTE,0.7438,True
+faire etablir mon papier de scolarite avec ma quittance en MIO UFR-SES,CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.5234,True
+"Salut, comment faire une demande d'aide au service social de l'UASZ en Médecine UFR-2S",AIDE_SOCIALE,AIDE_SOCIALE,0.3713,True
+"Madame, Monsieur, certificat officiel de fréquentation universitaire à l'UFR-ST",CERTIFICAT_SCOLARITE,ATTESTATION,0.3215,False
+"Excusez-moi, erreur de report entre ma copie et le bulletin de notes à l'UFR-ST",RECLAMATION_NOTE,RECLAMATION_NOTE,0.3897,True
+"S'il vous plaît, j'ai validé ma Licence et j'ai besoin du papier officiel de succès merci d'avance",ATTESTATION,ATTESTATION,0.5716,True
+Urgent : je cherche une assistance financiere hors bourse nationale en L3 L2I,AIDE_SOCIALE,BOURSE,0.3063,False
+"Madame, Monsieur, certificat officiel de frequentation universitaire a l'UFR-LASHU",CERTIFICAT_SCOLARITE,ATTESTATION,0.265,False
+"Bonsoir, demande de bulletin officiel des résultats d'examen avant vendredi",RELEVE_NOTES,RELEVE_NOTES,0.361,True
+"Bonjour, j'ai valide ma Licence et j'ai besoin du papier officiel de succes en L3 L2I",ATTESTATION,ATTESTATION,0.6578,True
+Urgent : je souhaite telecharger le document prouvant ma reussite aux examens en MIO UFR-SES,ATTESTATION,ATTESTATION,0.5033,True
+Urgent : demande de maintien de ma bourse après passage en niveau supérieur pour mon dossier,BOURSE,ATTESTATION,0.4759,False
+"S'il vous plaît, demande de révision de note transmise au jury d'examen à l'UFR-ST",RECLAMATION_NOTE,RECLAMATION_NOTE,0.5318,True
+"Excusez-moi, dossier de stage avec lettre d'accueil et certificat pour mon dossier",CONVENTION_STAGE,CONVENTION_STAGE,0.6008,True
+"Bonjour la scolarité, imprimer mon certificat d'inscription pédagogique de l'année en cours à l'UFR-LASHU",CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.6562,True
+"document tripartite entre l'entreprise, l'étudiant et l'UASZ",CONVENTION_STAGE,CERTIFICAT_SCOLARITE,0.3943,False
+"Madame, Monsieur, demande de bulletin officiel des résultats d'examen pour mon dossier",RELEVE_NOTES,RELEVE_NOTES,0.3878,True
+Urgent : je cherche une assistance financiere hors bourse nationale pour mon dossier,AIDE_SOCIALE,BOURSE,0.3712,False
+Urgent : je veux déposer une réclamation sur ma note d'examen en Droit,RECLAMATION_NOTE,RECLAMATION_NOTE,0.7679,True
+"Madame, Monsieur, j'ai des difficultés financières pour mon logement et ma nourriture à l'UFR-ST",AIDE_SOCIALE,AIDE_SOCIALE,0.3213,True
+"Excusez-moi, signaler une erreur dans le calcul de ma moyenne de jury en Médecine UFR-2S",RECLAMATION_NOTE,RECLAMATION_NOTE,0.583,True
+"Madame, Monsieur, je veux déposer une réclamation sur ma note d'examen pour mon dossier",RECLAMATION_NOTE,RECLAMATION_NOTE,0.7755,True
+"Bonjour la scolarité, demande de maintien de ma bourse après passage en niveau supérieur pour cette année",BOURSE,ATTESTATION,0.5201,False
+"S'il vous plaît, erreur de report entre ma copie et le bulletin de notes en MIO UFR-SES",RECLAMATION_NOTE,RELEVE_NOTES,0.3842,False
+"Bonjour, je cherche une assistance financière hors bourse nationale",AIDE_SOCIALE,BOURSE,0.343,False
+j'ai validé ma Licence et j'ai besoin du papier officiel de succès à l'UFR-ST,ATTESTATION,ATTESTATION,0.6112,True
+"Excusez-moi, besoin d'une attestation de fin de cycle signee merci d'avance",ATTESTATION,ATTESTATION,0.3208,True
+Urgent : besoin d'une attestation de fin de cycle signee,ATTESTATION,ATTESTATION,0.4071,True
+"Excusez-moi, j'ai des difficultés financières pour mon logement et ma nourriture à l'UFR-LASHU",AIDE_SOCIALE,AIDE_SOCIALE,0.5004,True
+"Madame, Monsieur, comment faire une demande d'aide au service social de l'UASZ en Médecine UFR-2S",AIDE_SOCIALE,BOURSE,0.3699,False
+"Madame, Monsieur, je veux deposer une demande de bourse nationale merci d'avance",BOURSE,BOURSE,0.7101,True
+"Salut, obtenir l'accord tripartite pour mon stage de fin de cycle à l'UFR-LASHU",CONVENTION_STAGE,CONVENTION_STAGE,0.6706,True
+"Salut, je veux déposer une demande de bourse nationale en Droit",BOURSE,BOURSE,0.6788,True
+comment obtenir le justificatif prouvant que je suis inscrit cette année en Droit,CERTIFICAT_SCOLARITE,CERTIFICAT_SCOLARITE,0.6118,True
+"S'il vous plaît, besoin du document de réussite pour mon dossier de candidature Master en MIO UFR-SES",ATTESTATION,ATTESTATION,0.4157,True
+Urgent : besoin du document de réussite pour mon dossier de candidature Master,ATTESTATION,ATTESTATION,0.3761,True
+"Excusez-moi, retirer mon relevé annuel signé par le jury d'examen en Médecine UFR-2S",RELEVE_NOTES,RELEVE_NOTES,0.269,True
+"S'il vous plaît, j'ai ma lettre d'accueil d'entreprise pour valider mon stage avant vendredi",CONVENTION_STAGE,CONVENTION_STAGE,0.7032,True
+"Bonjour la scolarité, document officiel récapitulant mes notes de Licence 2 pour 2025-2026",RELEVE_NOTES,ATTESTATION,0.3664,False
+"document tripartite entre l'entreprise, l'étudiant et l'UASZ rapidement svp",CONVENTION_STAGE,CERTIFICAT_SCOLARITE,0.3543,False
+"Bonsoir, j'ai ma lettre d'accueil d'entreprise pour valider mon stage en Droit",CONVENTION_STAGE,CONVENTION_STAGE,0.7858,True
+"Salut, dossier de stage avec lettre d'accueil et certificat en MIO UFR-SES",CONVENTION_STAGE,CONVENTION_STAGE,0.4998,True

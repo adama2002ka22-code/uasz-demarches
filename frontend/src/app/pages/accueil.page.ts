@@ -30,6 +30,7 @@ import { UASZ_UFRS } from '../uasz-structure';
             <a href="#ufr">Les 4 UFR</a>
             <a routerLink="/verifier">Vérifier un QR</a>
             <a routerLink="/guichet">Guichet live</a>
+            <a href="https://chatboot-s3kx.onrender.com/assistant" target="_blank" rel="noopener noreferrer">💬 Aide UASZ</a>
           </nav>
 
           <div class="landing-cta-group">

@@ -48,6 +48,9 @@ import {
               <h1>{{ d.libelleDemande }}</h1>
               <p class="discret">
                 Dossier #{{ d.id }} · {{ d.serviceCompetent }} · Déposé le {{ d.dateDepot | date: 'dd/MM/yyyy' }}
+                @if (d.statut !== 'ACCEPTE' && d.statut !== 'REFUSE') {
+                  · <strong>⏱️ Délai estimé IA : ~{{ d.delaiEstimeJours }} j</strong>
+                }
               </p>
             </div>
             <span [class]="'badge ' + d.statut">{{ libelleStatut(d.statut) }}</span>
