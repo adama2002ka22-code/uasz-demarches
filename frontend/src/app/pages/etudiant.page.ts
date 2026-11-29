@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, messageErreur } from '../auth.service';
 import { DossierService } from '../dossier.service';
 import {
@@ -47,10 +47,8 @@ import {
           <a class="btn topbar-btn" routerLink="/verifier">Vérifier QR</a>
           <a
             class="btn topbar-btn"
-            href="https://chatboot-s3kx.onrender.com/assistant"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Ouvrir la page plein écran du chatbot Aide UASZ"
+            routerLink="/assistant"
+            title="Ouvrir la page plein écran d'Assane · Aide UASZ"
           >
             💬 Aide UASZ
           </a>
@@ -279,19 +277,74 @@ import {
                   type="text"
                   placeholder="Ex. Je veux faire signer ma convention de stage de L3…"
                   [(ngModel)]="phraseIa"
+                  (keyup.enter)="orienterParIa()"
                 />
               </div>
               <button
                 class="btn secondaire"
                 type="button"
-                [disabled]="iaEnCours() || !phraseIa.trim()"
+                [disabled]="iaEnCours()"
                 (click)="orienterParIa()"
               >
                 {{ iaEnCours() ? 'Analyse…' : 'Proposer (IA)' }}
               </button>
             </div>
+            <div class="chips-preview" style="margin-top: 8px">
+              <span>Exemples rapides :</span>
+              <button
+                class="chip"
+                style="cursor: pointer"
+                type="button"
+                (click)="testerExempleIa('Je veux faire signer ma convention de stage en entreprise')"
+              >
+                Stage
+              </button>
+              <button
+                class="chip"
+                style="cursor: pointer"
+                type="button"
+                (click)="testerExempleIa('Je souhaite renouveler ma bourse universitaire')"
+              >
+                Bourse
+              </button>
+              <button
+                class="chip"
+                style="cursor: pointer"
+                type="button"
+                (click)="testerExempleIa('Il y a une erreur sur ma note de partiel')"
+              >
+                Réclamation note
+              </button>
+            </div>
             @if (conseilIa()) {
-              <div class="info">{{ conseilIa() }}</div>
+              <div class="info" style="flex-direction: column; align-items: flex-start; gap: 8px">
+                <span>{{ conseilIa() }}</span>
+                @if (iaSelectionPrete()) {
+                  <button
+                    class="btn sm"
+                    type="button"
+                    [disabled]="creation()"
+                    (click)="creer()"
+                  >
+                    {{ creation() ? 'Création…' : 'Créer « ' + libelleDemarche(typeChoisi()) + ' » et joindre mes pièces →' }}
+                  </button>
+                }
+                @if (alternativesIa().length > 0) {
+                  <div class="chips-preview" style="margin-top: 2px">
+                    <span>Pistes IA (clique pour choisir) :</span>
+                    @for (alt of alternativesIa(); track alt.categorie) {
+                      <button
+                        class="chip"
+                        style="cursor: pointer"
+                        type="button"
+                        (click)="changerTypeDemande(alt.categorie)"
+                      >
+                        {{ libelleDemarche(alt.categorie) }} ({{ Math.round(alt.probabilite * 100) }} %)
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
             }
           </div>
 
@@ -456,6 +509,7 @@ export class EtudiantPage implements OnInit {
   auth = inject(AuthService);
   private service = inject(DossierService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   session = this.auth.session();
   vue = signal<'LISTE' | 'NOUVEAU' | 'ANNUAIRE'>('LISTE');
@@ -588,8 +642,11 @@ export class EtudiantPage implements OnInit {
 
   erreur = signal('');
   conseilIa = signal('');
+  iaSelectionPrete = signal(false);
+  alternativesIa = signal<{ categorie: string; service: string; probabilite: number }[]>([]);
   delaiEstime = signal<DelaiEstimationDto | null>(null);
   iaEnCours = signal(false);
+  readonly Math = Math;
   chargement = signal(true);
   creation = signal(false);
 
@@ -615,6 +672,15 @@ export class EtudiantPage implements OnInit {
 
   ngOnInit(): void {
     this.charger();
+    this.route.queryParams.subscribe((params) => {
+      const code = params['demarche'];
+      const vueParam = params['vue'];
+      if (code) {
+        this.ouvrirNouvelleDemande(String(code));
+      } else if (vueParam === 'NOUVEAU') {
+        this.ouvrirNouvelleDemande();
+      }
+    });
   }
 
   iconeDemarche(code: string): string {
@@ -657,7 +723,13 @@ export class EtudiantPage implements OnInit {
       this.chargerEstimationDelai(cible);
     }
     this.conseilIa.set('');
+    this.iaSelectionPrete.set(false);
+    this.alternativesIa.set([]);
     this.vue.set('NOUVEAU');
+  }
+
+  libelleDemarche(code: string): string {
+    return this.catalogue().find((p) => p.code === code)?.libelle ?? code;
   }
 
   changerTypeDemande(code: string): void {
@@ -734,11 +806,25 @@ export class EtudiantPage implements OnInit {
     this.service.toutMarquerNotificationsLues().subscribe(() => this.charger());
   }
 
+  testerExempleIa(exemple: string): void {
+    this.phraseIa = exemple;
+    this.orienterParIa();
+  }
+
   orienterParIa(): void {
     const q = this.phraseIa.trim();
-    if (!q) return;
+    if (!q) {
+      this.iaSelectionPrete.set(false);
+      this.alternativesIa.set([]);
+      this.conseilIa.set(
+        "Écris en une phrase ce que tu veux demander (ou clique sur un exemple ci-dessus) puis appuie sur Proposer (IA)."
+      );
+      return;
+    }
     this.iaEnCours.set(true);
     this.conseilIa.set('');
+    this.iaSelectionPrete.set(false);
+    this.alternativesIa.set([]);
     this.service.iaOrienter(q).subscribe({
       next: (res) => {
         this.iaEnCours.set(false);
@@ -746,12 +832,14 @@ export class EtudiantPage implements OnInit {
         if (res.categorie && !res.verificationHumaineRequise) {
           this.typeChoisi.set(res.categorie);
           this.chargerEstimationDelai(res.categorie);
+          this.iaSelectionPrete.set(true);
           this.conseilIa.set(
-            `Suggestion IA (${pct} % de confiance) : démarche pré-sélectionnée → ${res.serviceCompetent}.`
+            `✅ « ${this.libelleDemarche(res.categorie)} » a été pré-sélectionnée dans le formulaire ci-dessous (${pct} % de confiance · ${res.serviceCompetent}). Clique sur le bouton vert pour continuer !`
           );
         } else {
+          this.alternativesIa.set((res.alternatives ?? []).filter((a) => a.probabilite >= 0.12));
           this.conseilIa.set(
-            `Confiance IA insuffisante (${pct} %) : choisis la démarche manuellement ci-dessous.`
+            `Confiance modérée (${pct} %) — contrôle humain activé : choisis une piste ci-dessous ou précise ta phrase.`
           );
         }
       },

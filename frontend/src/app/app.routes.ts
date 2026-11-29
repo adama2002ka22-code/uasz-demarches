@@ -3,6 +3,7 @@ import { roleGuard } from './auth.guard';
 import { AccueilPage } from './pages/accueil.page';
 import { AdminPage } from './pages/admin.page';
 import { AgentPage } from './pages/agent.page';
+import { AssistantPage } from './pages/assistant.page';
 import { DossierPage } from './pages/dossier.page';
 import { EtudiantPage } from './pages/etudiant.page';
 import { GuichetPage } from './pages/guichet.page';
@@ -17,6 +18,7 @@ export const routes: Routes = [
   { path: 'verifier', component: VerifierPage },
   { path: 'verifier/:code', component: VerifierPage },
   { path: 'guichet', component: GuichetPage },
+  { path: 'assistant', component: AssistantPage },
   { path: 'etudiant', component: EtudiantPage, canActivate: [roleGuard(['ETUDIANT'])] },
   { path: 'etudiant/dossier/:id', component: DossierPage, canActivate: [roleGuard(['ETUDIANT'])] },
   { path: 'agent', component: AgentPage, canActivate: [roleGuard(['AGENT', 'ADMIN'])] },

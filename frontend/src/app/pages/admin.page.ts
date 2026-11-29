@@ -29,13 +29,25 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
     <div class="admin-shell">
       <!-- MENU LATÉRAL CLAIR (ÉPURÉ & ORIENTÉ MÉTIER) -->
       <aside class="admin-sidebar">
-        <a class="brand" routerLink="/">
-          <img class="uasz-logo-img sm" src="/images/logo-uasz.png" alt="Logo UASZ" />
-          <div>
-            <div class="brand-title">Admin UASZ</div>
-            <div class="brand-sub">{{ session?.nom }}</div>
-          </div>
-        </a>
+        <div class="admin-sidebar-head">
+          <a class="brand" routerLink="/">
+            <img class="uasz-logo-img sm" src="/images/logo-uasz.png" alt="Logo UASZ" />
+            <div>
+              <div class="brand-title">Admin UASZ</div>
+              <div class="brand-sub">{{ session?.nom }}</div>
+            </div>
+          </a>
+          <button
+            class="admin-mobile-toggle"
+            type="button"
+            (click)="menuMobileOuvert.set(!menuMobileOuvert())"
+            [attr.aria-expanded]="menuMobileOuvert()"
+          >
+            {{ menuMobileOuvert() ? '✕ Fermer' : '☰ Menu' }}
+          </button>
+        </div>
+
+        <div class="sidebar-drawer" [class.ouvert]="menuMobileOuvert()">
 
         <div>
           <div class="sidebar-section">Pilotage</div>
@@ -93,6 +105,7 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
           <button class="nav-item" type="button" (click)="auth.deconnexion()">
             <span class="nav-item-left"><span>🚪</span> Déconnexion</span>
           </button>
+        </div>
         </div>
       </aside>
 
@@ -1246,7 +1259,7 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
                     {{ pil.previsionCharge.alertePic ? '⚠️ Alerte pic' : '✓ Charge normale' }}
                   </span>
                 </div>
-                <div class="summary-cards" style="grid-template-columns: repeat(3, 1fr); margin-top: 8px; margin-bottom: 12px">
+                <div class="summary-cards summary-cards-3" style="margin-top: 8px; margin-bottom: 12px">
                   <div class="summary-card">
                     <div class="summary-val">{{ pil.previsionCharge.dossiersOuverts }}</div>
                     <div class="summary-lbl">Ouverts</div>
@@ -1445,6 +1458,7 @@ export class AdminPage implements OnInit {
 
   session = this.auth.session();
   section = signal<SectionAdmin>('APERCU');
+  menuMobileOuvert = signal(false);
 
   stats = signal<StatsResponse | null>(null);
   dossiers = signal<Dossier[]>([]);
@@ -1904,6 +1918,7 @@ export class AdminPage implements OnInit {
 
   ouvrir(s: SectionAdmin): void {
     this.section.set(s);
+    this.menuMobileOuvert.set(false);
     this.message.set('');
     this.erreur.set('');
   }

@@ -48,7 +48,7 @@ public class SecurityConfig {
                         "/*.js", "/*.css", "/*.png", "/*.jpg", "/*.svg", "/*.woff2",
                         "/images/**", "/assets/**",
                         "/accueil", "/login", "/inscription", "/verifier", "/verifier/**",
-                        "/guichet", "/etudiant", "/etudiant/**", "/agent", "/admin"
+                        "/guichet", "/assistant", "/etudiant", "/etudiant/**", "/agent", "/admin"
                 ).permitAll()
                 // API publique & IA
                 .requestMatchers("/api/auth/**", "/api/catalogue/**", "/api/public/**", "/h2-console/**").permitAll()

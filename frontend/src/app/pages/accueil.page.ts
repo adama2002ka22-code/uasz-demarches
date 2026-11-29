@@ -30,10 +30,13 @@ import { UASZ_UFRS } from '../uasz-structure';
             <a href="#ufr">Les 4 UFR</a>
             <a routerLink="/verifier">Vérifier un QR</a>
             <a routerLink="/guichet">Guichet live</a>
-            <a href="https://chatboot-s3kx.onrender.com/assistant" target="_blank" rel="noopener noreferrer">💬 Aide UASZ</a>
+            <a routerLink="/assistant">💬 Aide UASZ</a>
           </nav>
 
           <div class="landing-cta-group">
+            <a class="btn secondaire sm pill-btn mobile-only-btn" routerLink="/assistant" title="Aide UASZ">
+              💬 Aide
+            </a>
             <button
               class="btn secondaire sm pill-btn"
               type="button"

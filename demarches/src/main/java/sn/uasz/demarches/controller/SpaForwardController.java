@@ -17,6 +17,7 @@ public class SpaForwardController {
             "/verifier",
             "/verifier/{code}",
             "/guichet",
+            "/assistant",
             "/etudiant",
             "/etudiant/dossier/{id}",
             "/agent",

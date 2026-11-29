@@ -93,6 +93,21 @@ class DemarchesIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.suggestionDemarche").value("BOURSE"));
 
+        mvc.perform(post("/api/ia/chat")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"Comment valider mon semestre et mes crédits UE ?\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.serviceCompetent").value("Pédagogie & Examens (LMD)"));
+
+        mvc.perform(post("/api/ia/chat")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"Est-ce que tu sais lire ?\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.relaisHumain").value(false));
+
+        mvc.perform(get("/assistant"))
+                .andExpect(status().isOk());
+
         mvc.perform(get("/api/ia/metriques"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.dataset_lignes").value(420));

@@ -1,5 +1,6 @@
 import { Component, NgZone, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from './auth.service';
 import { DossierService } from './dossier.service';
 import { libelleStatut } from './dossier.models';
@@ -9,15 +10,15 @@ interface ChatMsg {
   texte: string;
   meta?: string;
   relais?: boolean;
+  actionDemarche?: { code: string; label: string };
 }
-
-const URL_CHATBOT_HAWA = 'https://chatboot-s3kx.onrender.com/assistant';
 
 @Component({
   selector: 'app-chatbot-widget',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
+    @if (!surPageAssistant()) {
     @if (ouvert()) {
       <aside class="chat-win" aria-label="Assane — Assistant virtuel UASZ">
         <div class="chat-head">
@@ -46,11 +47,10 @@ const URL_CHATBOT_HAWA = 'https://chatboot-s3kx.onrender.com/assistant';
             </button>
             <a
               class="chat-icon-btn"
-              [href]="urlPleinEcran"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Ouvrir l'assistant dédié plein écran (Hawa)"
-              aria-label="Ouvrir l'assistant dédié plein écran"
+              routerLink="/assistant"
+              (click)="fermer()"
+              title="Ouvrir Assane · Aide UASZ en plein écran"
+              aria-label="Ouvrir l'assistant en plein écran"
             >
               ↗
             </a>
@@ -62,6 +62,16 @@ const URL_CHATBOT_HAWA = 'https://chatboot-s3kx.onrender.com/assistant';
           @for (m of messages(); track $index) {
             <div [class]="'chat-msg ' + m.auteur">
               <div>{{ m.texte }}</div>
+              @if (m.actionDemarche; as act) {
+                <button
+                  class="btn sm"
+                  style="margin-top: 8px; width: 100%"
+                  type="button"
+                  (click)="ouvrirFormulaireDemarche(act.code)"
+                >
+                  {{ act.label }}
+                </button>
+              }
               @if (m.meta) {
                 <small class="chat-meta">{{ m.meta }}</small>
               }
@@ -121,14 +131,18 @@ const URL_CHATBOT_HAWA = 'https://chatboot-s3kx.onrender.com/assistant';
     >
       {{ ouvert() ? '✕ Fermer' : '✨ Assane IA' }}
     </button>
+    }
   `,
 })
 export class ChatbotWidget {
   private service = inject(DossierService);
   private auth = inject(AuthService);
+  private router = inject(Router);
   private zone = inject(NgZone);
 
-  readonly urlPleinEcran = URL_CHATBOT_HAWA;
+  surPageAssistant(): boolean {
+    return this.router.url.startsWith('/assistant');
+  }
   readonly vocalSupporte =
     typeof window !== 'undefined' &&
     !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
@@ -334,7 +348,19 @@ export class ChatbotWidget {
         if (res.suggestionsRapides?.length) {
           this.suggestions.set(res.suggestionsRapides);
         }
-        this.ajouterReponseBot(res.reponse, meta || undefined, res.relaisHumain);
+        let action: { code: string; label: string } | undefined;
+        if (res.suggestionDemarche) {
+          action = {
+            code: res.suggestionDemarche,
+            label: `📝 Ouvrir le formulaire : ${res.libelleDemarche || res.suggestionDemarche}`,
+          };
+        } else if (norm.includes('entamer') || norm.includes('nouvelle demarche') || norm.includes('commencer')) {
+          action = {
+            code: 'NOUVEAU',
+            label: '📝 Ouvrir « Nouvelle démarche »',
+          };
+        }
+        this.ajouterReponseBot(res.reponse, meta || undefined, res.relaisHumain, action);
       },
       error: () => {
         this.chargement.set(false);
@@ -343,8 +369,26 @@ export class ChatbotWidget {
     });
   }
 
-  private ajouterReponseBot(texte: string, meta?: string, relais = false): void {
-    this.messages.update((arr) => [...arr, { auteur: 'bot', texte, meta, relais }]);
+  ouvrirFormulaireDemarche(code: string): void {
+    const s = this.auth.session();
+    if (!s || s.role !== 'ETUDIANT') {
+      this.ouvert.set(false);
+      this.router.navigate(['/login']);
+      return;
+    }
+    this.ouvert.set(false);
+    this.router.navigate(['/etudiant'], {
+      queryParams: code === 'NOUVEAU' ? { vue: 'NOUVEAU', t: Date.now() } : { demarche: code, t: Date.now() },
+    });
+  }
+
+  private ajouterReponseBot(
+    texte: string,
+    meta?: string,
+    relais = false,
+    actionDemarche?: { code: string; label: string }
+  ): void {
+    this.messages.update((arr) => [...arr, { auteur: 'bot', texte, meta, relais, actionDemarche }]);
     this.parler(texte);
   }
 }
