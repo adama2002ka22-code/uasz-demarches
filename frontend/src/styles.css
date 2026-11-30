@@ -2758,7 +2758,24 @@ body {
     margin-top: 10px;
   }
   .landing-links {
-    display: none;
+    order: 3;
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding: 8px 0 2px;
+    border-top: 1px solid var(--bord);
+    -webkit-overflow-scrolling: touch;
+  }
+  .landing-links a {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 0.84rem;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--bord);
   }
 }
 
@@ -3415,6 +3432,52 @@ body {
 }
 
 @media (max-width: 640px) {
+  .landing-container {
+    padding: 0 14px;
+  }
+  .landing-hero {
+    padding: 24px 0 36px;
+  }
+  .landing-hero-copy h1 {
+    font-size: 1.75rem;
+  }
+  .landing-hero-actions .btn.lg {
+    width: 100%;
+    justify-content: center;
+  }
+  .hero-image-frame {
+    padding: 8px;
+    border-radius: 16px;
+  }
+  .section-divider-title {
+    grid-template-columns: 1fr;
+    margin-bottom: 18px;
+  }
+  .section-divider-title span {
+    display: none;
+  }
+  .landing-section {
+    padding: 38px 0;
+  }
+  .trust-banner-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+    gap: 12px;
+  }
+  .landing-cta-card {
+    padding: 24px 18px;
+  }
+  .landing-cta-card h2 {
+    font-size: 1.28rem;
+  }
+  .landing-footer {
+    padding: 22px 0 82px;
+  }
+  .landing-cta-group .pill-btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
   .topbar-inner,
   .landing-nav-inner {
     padding: 10px 12px;

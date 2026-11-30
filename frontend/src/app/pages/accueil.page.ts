@@ -34,9 +34,6 @@ import { UASZ_UFRS } from '../uasz-structure';
           </nav>
 
           <div class="landing-cta-group">
-            <a class="btn secondaire sm pill-btn mobile-only-btn" routerLink="/assistant" title="Aide UASZ">
-              💬 Aide
-            </a>
             <button
               class="btn secondaire sm pill-btn"
               type="button"
@@ -93,17 +90,17 @@ import { UASZ_UFRS } from '../uasz-structure';
                 alt="Étudiants de l'Université Assane Seck de Ziguinchor utilisant la plateforme numérique"
               />
               <div class="floating-badge fb-top">
-                <span class="fb-ico">🤖</span>
+                <span class="fb-ico">✨</span>
                 <div>
-                  <strong>Assistant IA intégré</strong>
-                  <small>Oriente et vérifie vos pièces</small>
+                  <strong>Assane IA · Portail UASZ</strong>
+                  <small>Oriente en texte, vocal &amp; 4 UFR</small>
                 </div>
               </div>
               <div class="floating-badge fb-bottom">
-                <span class="fb-ico">✅</span>
+                <span class="fb-ico">🛡️</span>
                 <div>
-                  <strong>PDF signé avec QR code</strong>
-                  <small>Authenticité vérifiable en 1 scan</small>
+                  <strong>PDF officiel UASZ + QR code</strong>
+                  <small>Vérifiable en 1 scan · Loi CDP n° 2008-12</small>
                 </div>
               </div>
             </div>
@@ -120,37 +117,37 @@ import { UASZ_UFRS } from '../uasz-structure';
 
           <div class="pillar-grid">
             <a class="pillar-card" routerLink="/login">
-              <span class="pillar-icon">📄</span>
+              <span class="pillar-icon">🪪</span>
               <div class="pillar-text">
-                <strong>Demandes administratives</strong>
-                <small>Attestations, certificats, bourses, stages et relevés.</small>
+                <strong>Démarches 4 UFR (UASZ)</strong>
+                <small>Certificats, attestations, bourses, stages &amp; relevés.</small>
               </div>
               <span class="pillar-arrow">→</span>
             </a>
 
             <a class="pillar-card" routerLink="/login">
-              <span class="pillar-icon">📈</span>
+              <span class="pillar-icon">⏱️</span>
               <div class="pillar-text">
-                <strong>Suivi des dossiers</strong>
-                <small>Consultez l'évolution de vos demandes en temps réel.</small>
+                <strong>Suivi &amp; Délai estimé IA</strong>
+                <small>Évolution en direct, alertes &amp; délai calculé selon charge.</small>
               </div>
               <span class="pillar-arrow">→</span>
             </a>
 
             <a class="pillar-card" routerLink="/verifier">
-              <span class="pillar-icon">🔍</span>
+              <span class="pillar-icon">🛡️</span>
               <div class="pillar-text">
-                <strong>Vérification QR</strong>
-                <small>Vérifiez l'authenticité de vos documents officiels.</small>
+                <strong>Contrôle QR Anti-Fraude</strong>
+                <small>Authenticité des documents UASZ vérifiée en 1 scan.</small>
               </div>
               <span class="pillar-arrow">→</span>
             </a>
 
-            <a class="pillar-card" href="#comment">
-              <span class="pillar-icon">🤖</span>
+            <a class="pillar-card" routerLink="/assistant">
+              <span class="pillar-icon">✨</span>
               <div class="pillar-text">
-                <strong>Assistant intelligent</strong>
-                <small>Orientation IA et pré-validation rapide de vos pièces.</small>
+                <strong>Assane IA (Texte &amp; Vocal)</strong>
+                <small>Conseiller 24h/24, vie campus Diabir &amp; formulaire direct.</small>
               </div>
               <span class="pillar-arrow">→</span>
             </a>
@@ -158,26 +155,26 @@ import { UASZ_UFRS } from '../uasz-structure';
 
           <div class="trust-banner-bar">
             <div class="trust-banner-item">
-              <span class="trust-banner-ico">👥</span>
+              <span class="trust-banner-ico">🎓</span>
               <div>
-                <strong>+15 000</strong>
-                <span>Étudiants accompagnés (4 UFR)</span>
+                <strong>4 UFR connectées</strong>
+                <span>ST · SES · LASHU · 2S (Diabir, Ziguinchor)</span>
               </div>
             </div>
             <div class="trust-banner-sep"></div>
             <div class="trust-banner-item">
-              <span class="trust-banner-ico">🛡️</span>
+              <span class="trust-banner-ico">🔒</span>
               <div>
-                <strong>100 %</strong>
-                <span>Documents PDF sécurisés par QR</span>
+                <strong>Loi CDP n° 2008-12</strong>
+                <span>Consentement &amp; audit IA anonymisé</span>
               </div>
             </div>
             <div class="trust-banner-sep"></div>
             <div class="trust-banner-item">
               <span class="trust-banner-ico">⚡</span>
               <div>
-                <strong>En quelques clics</strong>
-                <span>Vos démarches simplifiées</span>
+                <strong>Validation express IA</strong>
+                <span>Certificat de scolarité complet en quelques secondes</span>
               </div>
             </div>
           </div>
