@@ -17,6 +17,7 @@ import {
   libelleStatut,
 } from '../dossier.models';
 import { UASZ_UFRS, departementsOfficiels, filieresOfficielles } from '../uasz-structure';
+import { UaszSticker } from '../uasz-sticker.component';
 
 type SectionAdmin = 'APERCU' | 'DOSSIERS' | 'ETUDIANTS' | 'AGENTS' | 'CATALOGUE' | 'IA';
 type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
@@ -24,7 +25,7 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [FormsModule, RouterLink, DatePipe],
+  imports: [FormsModule, RouterLink, DatePipe, UaszSticker],
   template: `
     <div class="admin-shell">
       <!-- MENU LATÉRAL CLAIR (ÉPURÉ & ORIENTÉ MÉTIER) -->
@@ -53,14 +54,14 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
           <div class="sidebar-section">Pilotage</div>
           <nav class="sidebar-nav">
             <button class="nav-item" [class.actif]="section() === 'APERCU'" type="button" (click)="ouvrir('APERCU')">
-              <span class="nav-item-left"><span>📊</span> Vue d'ensemble</span>
+              <span class="nav-item-left"><app-sticker name="releve" [size]="16" /> Vue d'ensemble</span>
             </button>
             <button class="nav-item" [class.actif]="section() === 'DOSSIERS'" type="button" (click)="ouvrir('DOSSIERS')">
-              <span class="nav-item-left"><span>📂</span> Recherche Dossiers</span>
+              <span class="nav-item-left"><app-sticker name="dossier" [size]="16" /> Recherche Dossiers</span>
               <span class="nav-pill">{{ dossiers().length }}</span>
             </button>
             <button class="nav-item" [class.actif]="section() === 'CATALOGUE'" type="button" (click)="ouvrir('CATALOGUE')">
-              <span class="nav-item-left"><span>📋</span> Démarches</span>
+              <span class="nav-item-left"><app-sticker name="catalogue" [size]="16" /> Démarches</span>
               <span class="nav-pill">{{ procedures().length }}</span>
             </button>
           </nav>
@@ -70,11 +71,11 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
           <div class="sidebar-section">Communauté</div>
           <nav class="sidebar-nav">
             <button class="nav-item" [class.actif]="section() === 'ETUDIANTS'" type="button" (click)="ouvrir('ETUDIANTS')">
-              <span class="nav-item-left"><span>🎓</span> Étudiants</span>
+              <span class="nav-item-left"><app-sticker name="etudiants" [size]="16" /> Étudiants</span>
               <span class="nav-pill">{{ etudiants().length }}</span>
             </button>
             <button class="nav-item" [class.actif]="section() === 'AGENTS'" type="button" (click)="ouvrir('AGENTS')">
-              <span class="nav-item-left"><span>👔</span> Agents & Équipe</span>
+              <span class="nav-item-left"><app-sticker name="equipe" [size]="16" /> Agents & Équipe</span>
               <span class="nav-pill">{{ staff().length }}</span>
             </button>
           </nav>
@@ -84,26 +85,26 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
           <div class="sidebar-section">Accès rapides</div>
           <nav class="sidebar-nav">
             <a class="nav-item" routerLink="/agent">
-              <span class="nav-item-left"><span>✅</span> Espace Agent</span>
+              <span class="nav-item-left"><app-sticker name="valide" [size]="16" /> Espace Agent</span>
             </a>
             <a class="nav-item" routerLink="/guichet">
-              <span class="nav-item-left"><span>🎫</span> Guichet Live</span>
+              <span class="nav-item-left"><app-sticker name="guichet" [size]="16" /> Guichet Live</span>
             </a>
             <a class="nav-item" routerLink="/verifier">
-              <span class="nav-item-left"><span>🔍</span> Vérifier QR</span>
+              <span class="nav-item-left"><app-sticker name="loupe" [size]="16" /> Vérifier QR</span>
             </a>
           </nav>
         </div>
 
         <div class="sidebar-footer">
           <button class="nav-item" [class.actif]="section() === 'IA'" type="button" (click)="ouvrir('IA')">
-            <span class="nav-item-left"><span>⚙️</span> Diagnostics IA</span>
+            <span class="nav-item-left"><app-sticker name="reglages" [size]="16" /> Diagnostics IA</span>
           </button>
           <a class="nav-item" routerLink="/">
-            <span class="nav-item-left"><span>🏠</span> Page d'accueil</span>
+            <span class="nav-item-left"><app-sticker name="accueil" [size]="16" /> Page d'accueil</span>
           </a>
           <button class="nav-item" type="button" (click)="auth.deconnexion()">
-            <span class="nav-item-left"><span>🚪</span> Déconnexion</span>
+            <span class="nav-item-left"><app-sticker name="sortie" [size]="16" /> Déconnexion</span>
           </button>
         </div>
         </div>
@@ -114,7 +115,7 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
         <!-- BARRE DE RECHERCHE INSTANTANÉE GLOBALE (STYLE COMMANDE DIRECTE) -->
         <div class="quick-cmd-wrap">
           <div class="quick-cmd-bar">
-            <span class="quick-cmd-ico">⚡</span>
+            <span class="quick-cmd-ico"><app-sticker name="express" [size]="18" /></span>
             <input
               type="search"
               placeholder="Recherche instantanée : étudiant, n° carte (202201746), dossier # ou démarche…"
@@ -188,7 +189,7 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
               </button>
             </div>
 
-            <div style="min-width: 240px">
+            <div class="ufr-filter-select">
               <select [ngModel]="ufrApercu()" (ngModelChange)="ufrApercu.set($event)">
                 <option value="TOUS">Toutes les UFR</option>
                 @for (u of ufrsDisponibles(); track u) {
@@ -200,14 +201,14 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
 
           <section class="summary-grid">
             <div class="summary-card s-total">
-              <span class="summary-icon">📁</span>
+              <span class="summary-icon sticker-badge sm"><app-sticker name="dossier" [size]="22" /></span>
               <div>
                 <div class="summary-val">{{ dossiersApercu().length }}</div>
                 <div class="summary-lbl">Demandes ({{ libellePeriode(periodeApercu()) }})</div>
               </div>
             </div>
             <div class="summary-card s-valide">
-              <span class="summary-icon">🏆</span>
+              <span class="summary-icon sticker-badge sm"><app-sticker name="trophee" [size]="22" /></span>
               <div>
                 <div class="summary-val" style="font-size: 1rem">
                   {{ topDemarchesApercu()[0]?.cle || 'Aucune' }}
@@ -218,14 +219,14 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
               </div>
             </div>
             <div class="summary-card s-examen">
-              <span class="summary-icon">🔎</span>
+              <span class="summary-icon sticker-badge sm"><app-sticker name="loupe" [size]="22" /></span>
               <div>
                 <div class="summary-val">{{ nbApercuParStatut('EN_EXAMEN') }}</div>
                 <div class="summary-lbl">En examen</div>
               </div>
             </div>
             <div class="summary-card s-action">
-              <span class="summary-icon">⚠️</span>
+              <span class="summary-icon sticker-badge sm"><app-sticker name="alerte" [size]="22" /></span>
               <div>
                 <div class="summary-val">{{ nbApercuEnRetard() }}</div>
                 <div class="summary-lbl">En retard SLA</div>
@@ -802,28 +803,28 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
 
           <section class="summary-grid">
             <div class="summary-card s-total">
-              <span class="summary-icon">📋</span>
+              <span class="summary-icon sticker-badge sm"><app-sticker name="catalogue" [size]="22" /></span>
               <div>
                 <div class="summary-val">{{ procedures().length }}</div>
                 <div class="summary-lbl">Démarches au catalogue</div>
               </div>
             </div>
             <div class="summary-card s-valide">
-              <span class="summary-icon">✅</span>
+              <span class="summary-icon sticker-badge sm"><app-sticker name="valide" [size]="22" /></span>
               <div>
                 <div class="summary-val">{{ nbProceduresActives() }}</div>
                 <div class="summary-lbl">Actives pour les étudiants</div>
               </div>
             </div>
             <div class="summary-card s-examen">
-              <span class="summary-icon">🏢</span>
+              <span class="summary-icon sticker-badge sm"><app-sticker name="campus" [size]="22" /></span>
               <div>
                 <div class="summary-val">{{ servicesCatalogue().length }}</div>
                 <div class="summary-lbl">Services responsables</div>
               </div>
             </div>
             <div class="summary-card s-action">
-              <span class="summary-icon">⏱️</span>
+              <span class="summary-icon sticker-badge sm"><app-sticker name="delai" [size]="22" /></span>
               <div>
                 <div class="summary-val">{{ delaiMoyenCatalogue() }} j</div>
                 <div class="summary-lbl">Délai moyen garanti</div>
@@ -876,7 +877,7 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
               type="button"
               (click)="filtreServiceProc.set('TOUS')"
             >
-              <span>✨ Tous les services</span>
+              <span class="inline-sticker"><app-sticker name="ia" [size]="15" /> Tous les services</span>
               <span class="service-tab-count">{{ procedures().length }}</span>
             </button>
             @for (srv of servicesCatalogue(); track srv) {
@@ -920,7 +921,7 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
               >
                 <div class="service-group-head">
                   <h2>
-                    <span class="service-pill-color">🏢 {{ grp.service }}</span>
+                    <span class="service-pill-color"><app-sticker name="campus" [size]="15" /> {{ grp.service }}</span>
                   </h2>
                   <div class="dossier-actions">
                     <span class="discret">{{ grp.items.length }} démarche{{ grp.items.length > 1 ? 's' : '' }}</span>
@@ -946,7 +947,7 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
                         <tr>
                           <td>
                             <div class="proc-row-title">
-                              <span class="proc-row-icon">{{ iconeDemarche(p.code) }}</span>
+                              <span class="proc-row-icon sticker-badge"><app-sticker [name]="p.code" [size]="22" /></span>
                               <div>
                                 <div><strong>{{ p.libelle }}</strong></div>
                                 @if (p.description) {
@@ -1015,7 +1016,7 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
             >
               <div>
                 <span class="hero-tag">Service administratif UASZ</span>
-                <h2>🏢 {{ filtreServiceProc() }}</h2>
+                <h2 class="inline-sticker"><app-sticker name="campus" [size]="20" /> {{ filtreServiceProc() }}</h2>
                 <p style="margin: 0; opacity: 0.88">
                   Vue détaillée des procédures, pièces exigées et circuits de validation gérés par ce service.
                 </p>
@@ -1049,8 +1050,8 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
                 <article class="service-focus-card">
                   <div class="service-focus-card-top">
                     <div class="proc-row-title">
-                      <span class="proc-row-icon" style="width: 44px; height: 44px; font-size: 1.35rem">
-                        {{ iconeDemarche(p.code) }}
+                      <span class="proc-row-icon sticker-badge" style="width: 44px; height: 44px">
+                        <app-sticker [name]="p.code" [size]="26" />
                       </span>
                       <div>
                         <h3 style="margin: 0 0 3px; font-size: 1.08rem">{{ p.libelle }}</h3>
@@ -1127,7 +1128,7 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
           <!-- 6.1 AJUSTEMENT DIRECT DU SEUIL + TESTEUR EN DIRECT -->
           <div class="stats-grid">
             <section class="bloc">
-              <h2>🎛️ Ajuster le seuil de confiance IA</h2>
+              <h2 class="inline-sticker"><app-sticker name="reglages" [size]="19" /> Ajuster le seuil de confiance IA</h2>
               <p class="discret">
                 En dessous de ce seuil, l'IA demande automatiquement une vérification humaine (relais agent).
               </p>
@@ -1149,7 +1150,7 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
             </section>
 
             <section class="bloc">
-              <h2>🧪 Tester le classifieur ML en direct</h2>
+              <h2 class="inline-sticker"><app-sticker name="ia" [size]="19" /> Tester le classifieur ML en direct</h2>
               <form class="ligne" (ngSubmit)="testerIaDirect()">
                 <div>
                   <input
@@ -1177,7 +1178,7 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
 
           <!-- 6.2 ENTRAÎNEMENT MANUEL DU CHATBOT (BASE DE CONNAISSANCES Q&R LIVE) -->
           <section class="bloc">
-            <h2>🧠 Enrichir le Chatbot manuellement (Règles Q&R immédiates)</h2>
+            <h2 class="inline-sticker"><app-sticker name="chat" [size]="19" /> Enrichir le Chatbot manuellement (Règles Q&R immédiates)</h2>
             <p class="discret">
               Ajoute des mots-clés et une réponse officielle : le chatbot répond instantanément sans redémarrer le serveur.
             </p>

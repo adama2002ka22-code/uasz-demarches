@@ -15,11 +15,12 @@ import {
   libelleStatut,
   nomAffiche,
 } from '../dossier.models';
+import { UaszSticker } from '../uasz-sticker.component';
 
 @Component({
   selector: 'app-agent',
   standalone: true,
-  imports: [FormsModule, DatePipe, RouterLink],
+  imports: [FormsModule, DatePipe, RouterLink, UaszSticker],
   template: `
     <header class="topbar">
       <div class="topbar-inner">
@@ -32,7 +33,7 @@ import {
         </a>
         <div class="topbar-actions">
           <button class="btn topbar-btn" type="button" (click)="ouvrirNotifs.set(!ouvrirNotifs())">
-            🔔
+            <app-sticker name="notif" [size]="16" /> Notifications
             @if (nonLues() > 0) {
               <span class="notif-badge">{{ nonLues() }}</span>
             }
@@ -136,7 +137,7 @@ import {
                   </div>
                   <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap">
                     @if (d.anomalieDetectee) {
-                      <span class="badge-anomalie">⚠️ Alerte {{ d.scoreAnomalie }}</span>
+                      <span class="badge-anomalie inline-sticker"><app-sticker name="alerte" [size]="14" /> Alerte {{ d.scoreAnomalie }}</span>
                     }
                     @if (d.enRetard) {
                       <span class="badge-retard">Retard</span>
@@ -162,7 +163,7 @@ import {
                     · {{ d.etudiantFiliere }}
                   }
                   @if (d.statut !== 'ACCEPTE' && d.statut !== 'REFUSE') {
-                    · ⏱️ Délai estimé IA : ~{{ d.delaiEstimeJours }} j
+                    · <span class="inline-sticker"><app-sticker name="delai" [size]="14" /> Délai estimé IA : ~{{ d.delaiEstimeJours }} j</span>
                   }
                 </p>
               </div>
@@ -172,7 +173,7 @@ import {
             @if (d.anomalieDetectee) {
               <div class="note" style="margin-bottom: 12px">
                 <span>
-                  <strong>⚠️ Signalement IA (score {{ d.scoreAnomalie }}/100) :</strong>
+                  <strong class="inline-sticker"><app-sticker name="alerte" [size]="15" /> Signalement IA (score {{ d.scoreAnomalie }}/100) :</strong>
                   {{ d.motifAnomalie }} — Vérification attentive recommandée avant décision.
                 </span>
               </div>

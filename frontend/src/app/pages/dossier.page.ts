@@ -11,11 +11,12 @@ import {
   libelleStatut,
   nomAffiche,
 } from '../dossier.models';
+import { UaszSticker } from '../uasz-sticker.component';
 
 @Component({
   selector: 'app-dossier',
   standalone: true,
-  imports: [RouterLink, DatePipe, FormsModule],
+  imports: [RouterLink, DatePipe, FormsModule, UaszSticker],
   template: `
     <header class="topbar">
       <div class="topbar-inner">
@@ -49,7 +50,7 @@ import {
               <p class="discret">
                 Dossier #{{ d.id }} · {{ d.serviceCompetent }} · Déposé le {{ d.dateDepot | date: 'dd/MM/yyyy' }}
                 @if (d.statut !== 'ACCEPTE' && d.statut !== 'REFUSE') {
-                  · <strong>⏱️ Délai estimé IA : ~{{ d.delaiEstimeJours }} j</strong>
+                  · <strong class="inline-sticker"><app-sticker name="delai" [size]="15" /> Délai estimé IA : ~{{ d.delaiEstimeJours }} j</strong>
                 }
               </p>
             </div>

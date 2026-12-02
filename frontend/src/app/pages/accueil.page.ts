@@ -5,11 +5,12 @@ import { DossierService } from '../dossier.service';
 import { ProcedureDto } from '../dossier.models';
 import { ThemeService } from '../theme.service';
 import { UASZ_UFRS } from '../uasz-structure';
+import { UaszSticker } from '../uasz-sticker.component';
 
 @Component({
   selector: 'app-accueil',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, UaszSticker],
   template: `
     <div class="landing-page">
       <!-- BARRE DE NAVIGATION ÉPURÉE AVEC PILL ACTIF -->
@@ -30,7 +31,7 @@ import { UASZ_UFRS } from '../uasz-structure';
             <a href="#ufr">Les 4 UFR</a>
             <a routerLink="/verifier">Vérifier un QR</a>
             <a routerLink="/guichet">Guichet live</a>
-            <a routerLink="/assistant">💬 Aide UASZ</a>
+            <a routerLink="/assistant"><app-sticker name="chat" [size]="15" /> Aide UASZ</a>
           </nav>
 
           <div class="landing-cta-group">
@@ -40,7 +41,8 @@ import { UASZ_UFRS } from '../uasz-structure';
               (click)="theme.basculer()"
               [title]="theme.sombre() ? 'Mode clair' : 'Mode sombre'"
             >
-              {{ theme.sombre() ? '☀️ Clair' : '🌙 Sombre' }}
+              <app-sticker [name]="theme.sombre() ? 'soleil' : 'lune'" [size]="15" />
+              <span class="nav-btn-lbl">{{ theme.sombre() ? 'Clair' : 'Sombre' }}</span>
             </button>
             @if (auth.session(); as s) {
               <button class="btn sm pill-btn btn-glow" type="button" (click)="allerEspace()">
@@ -58,7 +60,7 @@ import { UASZ_UFRS } from '../uasz-structure';
         <div class="landing-container landing-hero-grid">
           <div class="landing-hero-copy">
             <div class="landing-kicker">
-              <span>🏛️</span>
+              <app-sticker name="campus" [size]="18" />
               Université Assane Seck de Ziguinchor · Portail Numérique
             </div>
             <h1>
@@ -79,7 +81,9 @@ import { UASZ_UFRS } from '../uasz-structure';
               } @else {
                 <a class="btn lg pill-btn btn-glow" routerLink="/login">Accéder à mon espace →</a>
               }
-              <a class="btn secondaire lg pill-btn" routerLink="/verifier">🔍 Vérifier un document</a>
+              <a class="btn secondaire lg pill-btn" routerLink="/verifier">
+                <app-sticker name="loupe" [size]="18" /> Vérifier un document
+              </a>
             </div>
           </div>
 
@@ -90,14 +94,14 @@ import { UASZ_UFRS } from '../uasz-structure';
                 alt="Étudiants de l'Université Assane Seck de Ziguinchor utilisant la plateforme numérique"
               />
               <div class="floating-badge fb-top">
-                <span class="fb-ico">✨</span>
+                <span class="fb-ico"><app-sticker name="ia" [size]="24" /></span>
                 <div>
                   <strong>Assane IA · Portail UASZ</strong>
                   <small>Oriente en texte, vocal &amp; 4 UFR</small>
                 </div>
               </div>
               <div class="floating-badge fb-bottom">
-                <span class="fb-ico">🛡️</span>
+                <span class="fb-ico"><app-sticker name="qr" [size]="24" /></span>
                 <div>
                   <strong>PDF officiel UASZ + QR code</strong>
                   <small>Vérifiable en 1 scan · Loi CDP n° 2008-12</small>
@@ -117,7 +121,7 @@ import { UASZ_UFRS } from '../uasz-structure';
 
           <div class="pillar-grid">
             <a class="pillar-card" routerLink="/login">
-              <span class="pillar-icon">🪪</span>
+              <span class="pillar-icon sticker-badge"><app-sticker name="certificat" [size]="24" /></span>
               <div class="pillar-text">
                 <strong>Démarches 4 UFR (UASZ)</strong>
                 <small>Certificats, attestations, bourses, stages &amp; relevés.</small>
@@ -126,7 +130,7 @@ import { UASZ_UFRS } from '../uasz-structure';
             </a>
 
             <a class="pillar-card" routerLink="/login">
-              <span class="pillar-icon">⏱️</span>
+              <span class="pillar-icon sticker-badge"><app-sticker name="delai" [size]="24" /></span>
               <div class="pillar-text">
                 <strong>Suivi &amp; Délai estimé IA</strong>
                 <small>Évolution en direct, alertes &amp; délai calculé selon charge.</small>
@@ -135,7 +139,7 @@ import { UASZ_UFRS } from '../uasz-structure';
             </a>
 
             <a class="pillar-card" routerLink="/verifier">
-              <span class="pillar-icon">🛡️</span>
+              <span class="pillar-icon sticker-badge"><app-sticker name="qr" [size]="24" /></span>
               <div class="pillar-text">
                 <strong>Contrôle QR Anti-Fraude</strong>
                 <small>Authenticité des documents UASZ vérifiée en 1 scan.</small>
@@ -144,7 +148,7 @@ import { UASZ_UFRS } from '../uasz-structure';
             </a>
 
             <a class="pillar-card" routerLink="/assistant">
-              <span class="pillar-icon">✨</span>
+              <span class="pillar-icon sticker-badge"><app-sticker name="ia" [size]="24" /></span>
               <div class="pillar-text">
                 <strong>Assane IA (Texte &amp; Vocal)</strong>
                 <small>Conseiller 24h/24, vie campus Diabir &amp; formulaire direct.</small>
@@ -155,7 +159,7 @@ import { UASZ_UFRS } from '../uasz-structure';
 
           <div class="trust-banner-bar">
             <div class="trust-banner-item">
-              <span class="trust-banner-ico">🎓</span>
+              <span class="trust-banner-ico sticker-badge sm"><app-sticker name="etudiants" [size]="24" /></span>
               <div>
                 <strong>4 UFR connectées</strong>
                 <span>ST · SES · LASHU · 2S (Diabir, Ziguinchor)</span>
@@ -163,7 +167,7 @@ import { UASZ_UFRS } from '../uasz-structure';
             </div>
             <div class="trust-banner-sep"></div>
             <div class="trust-banner-item">
-              <span class="trust-banner-ico">🔒</span>
+              <span class="trust-banner-ico sticker-badge sm"><app-sticker name="cdp" [size]="24" /></span>
               <div>
                 <strong>Loi CDP n° 2008-12</strong>
                 <span>Consentement &amp; audit IA anonymisé</span>
@@ -171,7 +175,7 @@ import { UASZ_UFRS } from '../uasz-structure';
             </div>
             <div class="trust-banner-sep"></div>
             <div class="trust-banner-item">
-              <span class="trust-banner-ico">⚡</span>
+              <span class="trust-banner-ico sticker-badge sm"><app-sticker name="express" [size]="24" /></span>
               <div>
                 <strong>Validation express IA</strong>
                 <span>Certificat de scolarité complet en quelques secondes</span>
@@ -196,7 +200,7 @@ import { UASZ_UFRS } from '../uasz-structure';
           <div class="showcase-split-grid">
             <article class="showcase-split-card">
               <div class="showcase-split-copy">
-                <span class="split-circle-ico">⚡</span>
+                <span class="split-circle-ico"><app-sticker name="express" [size]="24" /></span>
                 <h3>Démarches en ligne ultra-simples</h3>
                 <p>
                   Connectez-vous avec votre n° de carte étudiant : l'IA oriente votre dossier,
@@ -214,7 +218,7 @@ import { UASZ_UFRS } from '../uasz-structure';
 
             <article class="showcase-split-card">
               <div class="showcase-split-copy">
-                <span class="split-circle-ico">🎧</span>
+                <span class="split-circle-ico"><app-sticker name="guichet" [size]="24" /></span>
                 <h3>Accompagnement personnalisé</h3>
                 <p>
                   Consultez le temps d'attente en direct au guichet IoT, réservez un ticket numérique
@@ -247,8 +251,12 @@ import { UASZ_UFRS } from '../uasz-structure';
             @for (p of procedures(); track p.code) {
               <a class="landing-proc-tile" routerLink="/login">
                 <div class="landing-proc-top">
-                  <span class="landing-proc-ico glow-ico">{{ icone(p.code) }}</span>
-                  <span class="landing-delay-pill">⏱️ {{ p.delaiJours }} j max</span>
+                  <span class="landing-proc-ico glow-ico sticker-badge">
+                    <app-sticker [name]="p.code" [size]="26" />
+                  </span>
+                  <span class="landing-delay-pill">
+                    <app-sticker name="delai" [size]="14" /> {{ p.delaiJours }} j max
+                  </span>
                 </div>
                 <h3>{{ p.libelle }}</h3>
                 <p>{{ p.description }}</p>
@@ -293,7 +301,9 @@ import { UASZ_UFRS } from '../uasz-structure';
             </div>
             <div class="landing-hero-actions">
               <a class="btn lg gold pill-btn" routerLink="/login">Connexion UASZ →</a>
-              <a class="btn glass lg pill-btn" routerLink="/guichet">🎫 Voir le guichet live</a>
+              <a class="btn glass lg pill-btn" routerLink="/guichet">
+                <app-sticker name="guichet" [size]="18" /> Voir le guichet live
+              </a>
             </div>
           </div>
         </div>

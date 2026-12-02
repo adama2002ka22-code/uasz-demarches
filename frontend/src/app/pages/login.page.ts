@@ -3,11 +3,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService, messageErreur } from '../auth.service';
+import { UaszSticker } from '../uasz-sticker.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, UaszSticker],
   template: `
     <div class="auth-split">
       <section class="auth-hero">
@@ -28,21 +29,21 @@ import { AuthService, messageErreur } from '../auth.service';
 
           <ul class="auth-features">
             <li>
-              <span>📄</span>
+              <app-sticker name="certificat" [size]="22" />
               <div>
                 <strong>Attestations PDF avec QR code anti-fraude</strong>
                 <div style="opacity: 0.82">Authenticité vérifiable en ligne en 2 secondes.</div>
               </div>
             </li>
             <li>
-              <span>✨</span>
+              <app-sticker name="ia" [size]="22" />
               <div>
                 <strong>Assistant IA & orientation supervisée</strong>
                 <div style="opacity: 0.82">Guide les étudiants tout en gardant la décision humaine.</div>
               </div>
             </li>
             <li>
-              <span>🎫</span>
+              <app-sticker name="guichet" [size]="22" />
               <div>
                 <strong>Guichet intelligent & suivi temps réel</strong>
                 <div style="opacity: 0.82">Ticket numérique, notifications et droit de recours.</div>
@@ -58,6 +59,13 @@ import { AuthService, messageErreur } from '../auth.service';
 
       <section class="auth-panel">
         <form class="carte" (ngSubmit)="envoyer()">
+          <a class="mobile-auth-brand" routerLink="/">
+            <img class="uasz-logo-img sm" src="/images/logo-uasz.png" alt="Logo officiel UASZ" />
+            <div>
+              <strong>UASZ Démarches</strong>
+              <small>L'excellence, ma référence</small>
+            </div>
+          </a>
           <span class="auth-badge">Connexion sécurisée</span>
           <h1>Bienvenue</h1>
           <p class="sous-titre">
@@ -149,7 +157,9 @@ import { AuthService, messageErreur } from '../auth.service';
           </div>
 
           <p class="lien">
-            <a routerLink="/verifier">🔍 Vérifier un document officiel (QR code)</a>
+            <a routerLink="/verifier" style="display: inline-flex; align-items: center; gap: 6px">
+              <app-sticker name="loupe" [size]="16" /> Vérifier un document officiel (QR code)
+            </a>
           </p>
         </form>
       </section>

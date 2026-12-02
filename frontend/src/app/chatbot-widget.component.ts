@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from './auth.service';
 import { DossierService } from './dossier.service';
 import { libelleStatut } from './dossier.models';
+import { UaszSticker } from './uasz-sticker.component';
 
 interface ChatMsg {
   auteur: 'user' | 'bot';
@@ -16,14 +17,14 @@ interface ChatMsg {
 @Component({
   selector: 'app-chatbot-widget',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, UaszSticker],
   template: `
     @if (!surPageAssistant()) {
     @if (ouvert()) {
       <aside class="chat-win" aria-label="Assane — Assistant virtuel UASZ">
         <div class="chat-head">
           <div>
-            <strong>✨ Assane · Assistant UASZ</strong>
+            <strong class="inline-sticker"><app-sticker name="ia" [size]="16" /> Assane · Assistant UASZ</strong>
             <div style="font-size: 0.72rem; opacity: 0.86">Texte & Vocal · Catalogue officiel</div>
           </div>
           <div class="chat-head-actions">
@@ -34,7 +35,7 @@ interface ChatMsg {
               [title]="voixActive() ? 'Couper la voix' : 'Lire les réponses à voix haute'"
               [attr.aria-label]="voixActive() ? 'Couper la voix' : 'Activer la voix'"
             >
-              {{ voixActive() ? '🔊' : '🔇' }}
+              <app-sticker [name]="voixActive() ? 'son_on' : 'son_off'" [size]="16" />
             </button>
             <button
               class="chat-icon-btn"
@@ -103,7 +104,7 @@ interface ChatMsg {
               [title]="ecouteEnCours() ? 'Arrêter le micro' : 'Parler au micro (vocal)'"
               aria-label="Dicter un message vocal"
             >
-              {{ ecouteEnCours() ? '⏹️' : '🎤' }}
+              <app-sticker [name]="ecouteEnCours() ? 'stop' : 'mic'" [size]="18" />
             </button>
           }
           <input
@@ -124,12 +125,17 @@ interface ChatMsg {
     }
 
     <button
-      class="chat-fab"
+      class="chat-fab inline-sticker"
       type="button"
       (click)="ouvert.set(!ouvert())"
       [attr.aria-expanded]="ouvert()"
     >
-      {{ ouvert() ? '✕ Fermer' : '✨ Assane IA' }}
+      @if (ouvert()) {
+        <span>✕ Fermer</span>
+      } @else {
+        <app-sticker name="chat" [size]="18" />
+        <span>Assane IA</span>
+      }
     </button>
     }
   `,

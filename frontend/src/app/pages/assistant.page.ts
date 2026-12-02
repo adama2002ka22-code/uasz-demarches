@@ -5,6 +5,7 @@ import { AuthService } from '../auth.service';
 import { DossierService } from '../dossier.service';
 import { libelleStatut } from '../dossier.models';
 import { ThemeService } from '../theme.service';
+import { UaszSticker } from '../uasz-sticker.component';
 
 interface ChatMsg {
   auteur: 'user' | 'bot';
@@ -16,7 +17,7 @@ interface ChatMsg {
 @Component({
   selector: 'app-assistant',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, UaszSticker],
   template: `
     <div class="assistant-shell">
       <header class="topbar">
@@ -24,16 +25,18 @@ interface ChatMsg {
           <a class="brand" routerLink="/">
             <img class="uasz-logo-img sm" src="/images/logo-uasz.png" alt="Logo UASZ" />
             <div>
-              <div class="brand-title">✨ Assane · Aide UASZ</div>
+              <div class="brand-title inline-sticker"><app-sticker name="ia" [size]="18" /> Assane · Aide UASZ</div>
               <div class="brand-sub">Assistant virtuel officiel · Texte & Vocal</div>
             </div>
           </a>
           <div class="topbar-actions">
             <button class="btn topbar-btn" type="button" (click)="theme.basculer()">
-              {{ theme.sombre() ? '☀️ Clair' : '🌙 Sombre' }}
+              <app-sticker [name]="theme.sombre() ? 'soleil' : 'lune'" [size]="15" />
+              <span>{{ theme.sombre() ? 'Clair' : 'Sombre' }}</span>
             </button>
             <button class="btn topbar-btn" type="button" (click)="basculerLectureVocale()">
-              {{ voixActive() ? '🔊 Voix ON' : '🔇 Voix OFF' }}
+              <app-sticker [name]="voixActive() ? 'son_on' : 'son_off'" [size]="15" />
+              <span>{{ voixActive() ? 'Voix ON' : 'Voix OFF' }}</span>
             </button>
             <button class="btn topbar-btn" type="button" (click)="nouvelleConversation()">
               ↻ Nouveau chat
@@ -57,28 +60,28 @@ interface ChatMsg {
           <div class="assistant-topic-group">
             <small class="discret"><strong>Démarches administratives</strong></small>
             <div class="assistant-topic-list">
-              <button class="chip" type="button" (click)="envoyer('Entamer une démarche')">🚀 Entamer une démarche</button>
-              <button class="chip" type="button" (click)="envoyer('Certificat de scolarité')">📄 Certificat de scolarité</button>
-              <button class="chip" type="button" (click)="envoyer('Attestation de réussite')">🎓 Attestation de réussite</button>
-              <button class="chip" type="button" (click)="envoyer('Relevé de notes')">📊 Relevé de notes</button>
-              <button class="chip" type="button" (click)="envoyer('Demande de bourse')">💰 Demande de bourse</button>
-              <button class="chip" type="button" (click)="envoyer('Aide sociale')">🤝 Aide sociale</button>
-              <button class="chip" type="button" (click)="envoyer('Convention de stage')">💼 Convention de stage</button>
-              <button class="chip" type="button" (click)="envoyer('Réclamation de note')">📝 Réclamation de note</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Entamer une démarche')"><app-sticker name="fusee" [size]="14" /> Entamer une démarche</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Certificat de scolarité')"><app-sticker name="certificat" [size]="14" /> Certificat de scolarité</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Attestation de réussite')"><app-sticker name="attestation" [size]="14" /> Attestation de réussite</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Relevé de notes')"><app-sticker name="releve" [size]="14" /> Relevé de notes</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Demande de bourse')"><app-sticker name="bourse" [size]="14" /> Demande de bourse</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Aide sociale')"><app-sticker name="aide_sociale" [size]="14" /> Aide sociale</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Convention de stage')"><app-sticker name="stage" [size]="14" /> Convention de stage</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Réclamation de note')"><app-sticker name="reclamation" [size]="14" /> Réclamation de note</button>
             </div>
           </div>
 
           <div class="assistant-topic-group">
             <small class="discret"><strong>Vie étudiante & Campus</strong></small>
             <div class="assistant-topic-list">
-              <button class="chip" type="button" (click)="envoyer('Comment valider mon semestre et mes crédits ?')">📐 Validation LMD & crédits</button>
-              <button class="chip" type="button" (click)="envoyer('Examens et rattrapages')">📅 Examens & rattrapages</button>
-              <button class="chip" type="button" (click)="envoyer('CROUS et restauration')">🍽️ CROUS & resto</button>
-              <button class="chip" type="button" (click)="envoyer('Bibliothèque universitaire')">📚 Bibliothèque (BU)</button>
-              <button class="chip" type="button" (click)="envoyer('Les 4 UFR de l\\'UASZ')">🏛️ Les 4 UFR</button>
-              <button class="chip" type="button" (click)="envoyer('Contacter mes profs')">👨‍🏫 Annuaire des profs</button>
-              <button class="chip" type="button" (click)="envoyer('Horaires des services')">🏢 Horaires & bureaux</button>
-              <button class="chip" type="button" (click)="envoyer('Wi-Fi campus et connexion')">📶 Wi-Fi & compte</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Comment valider mon semestre et mes crédits ?')"><app-sticker name="lmd" [size]="14" /> Validation LMD & crédits</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Examens et rattrapages')"><app-sticker name="examen" [size]="14" /> Examens & rattrapages</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('CROUS et restauration')"><app-sticker name="crous" [size]="14" /> CROUS & resto</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Bibliothèque universitaire')"><app-sticker name="bu" [size]="14" /> Bibliothèque (BU)</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Les 4 UFR de l\\'UASZ')"><app-sticker name="campus" [size]="14" /> Les 4 UFR</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Contacter mes profs')"><app-sticker name="profs" [size]="14" /> Annuaire des profs</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Horaires des services')"><app-sticker name="delai" [size]="14" /> Horaires & bureaux</button>
+              <button class="chip chip-sticker" type="button" (click)="envoyer('Wi-Fi campus et connexion')"><app-sticker name="wifi" [size]="14" /> Wi-Fi & compte</button>
             </div>
           </div>
 
@@ -86,9 +89,9 @@ interface ChatMsg {
             <div class="assistant-topic-group">
               <small class="discret"><strong>Mon compte connecté</strong></small>
               <div class="assistant-topic-list">
-                <button class="chip" type="button" (click)="envoyer('Mes notifications')">🔔 Mes notifications</button>
+                <button class="chip chip-sticker" type="button" (click)="envoyer('Mes notifications')"><app-sticker name="notif" [size]="14" /> Mes notifications</button>
                 @if (auth.session()?.role === 'ETUDIANT') {
-                  <button class="chip" type="button" (click)="envoyer('Mes dossiers')">📂 Suivi de mes dossiers</button>
+                  <button class="chip chip-sticker" type="button" (click)="envoyer('Mes dossiers')"><app-sticker name="dossier" [size]="14" /> Suivi de mes dossiers</button>
                 }
               </div>
             </div>
@@ -141,7 +144,7 @@ interface ChatMsg {
                 [title]="ecouteEnCours() ? 'Arrêter le micro' : 'Parler au micro (vocal)'"
                 aria-label="Dicter un message vocal"
               >
-                {{ ecouteEnCours() ? '⏹️' : '🎤' }}
+                <app-sticker [name]="ecouteEnCours() ? 'stop' : 'mic'" [size]="18" />
               </button>
             }
             <input

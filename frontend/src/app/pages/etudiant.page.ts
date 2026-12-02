@@ -14,11 +14,12 @@ import {
   libellePiece,
   libelleStatut,
 } from '../dossier.models';
+import { UaszSticker } from '../uasz-sticker.component';
 
 @Component({
   selector: 'app-etudiant',
   standalone: true,
-  imports: [FormsModule, RouterLink, DatePipe],
+  imports: [FormsModule, RouterLink, DatePipe, UaszSticker],
   template: `
     <header class="topbar">
       <div class="topbar-inner">
@@ -35,10 +36,12 @@ import {
             type="button"
             (click)="vue.set(vue() === 'ANNUAIRE' ? 'LISTE' : 'ANNUAIRE')"
           >
-            🏫 {{ vue() === 'ANNUAIRE' ? 'Mes dossiers' : 'Annuaire & Services' }}
+            <app-sticker name="campus" [size]="15" />
+            <span>{{ vue() === 'ANNUAIRE' ? 'Mes dossiers' : 'Annuaire & Services' }}</span>
           </button>
           <button class="btn topbar-btn" type="button" (click)="ouvrirNotifs.set(!ouvrirNotifs())">
-            🔔 Notifications
+            <app-sticker name="notif" [size]="15" />
+            <span>Notifications</span>
             @if (nonLues() > 0) {
               <span class="notif-badge">{{ nonLues() }}</span>
             }
@@ -50,7 +53,8 @@ import {
             routerLink="/assistant"
             title="Ouvrir la page plein écran d'Assane · Aide UASZ"
           >
-            💬 Aide UASZ
+            <app-sticker name="chat" [size]="15" />
+            <span>Aide UASZ</span>
           </a>
           <button class="btn topbar-btn" type="button" (click)="auth.deconnexion()">Déconnexion</button>
         </div>
@@ -113,7 +117,7 @@ import {
                 + Nouvelle démarche
               </button>
               <a class="btn glass" routerLink="/guichet">
-                🎫 Guichet Scolarité
+                <app-sticker name="guichet" [size]="17" /> Guichet Scolarité
                 @if (attenteGuichet() !== null) {
                   <span>· ~{{ attenteGuichet() }} min</span>
                 }
@@ -142,28 +146,28 @@ import {
         <!-- Indicateurs visuels colorés -->
         <section class="summary-grid">
           <div class="summary-card s-total">
-            <span class="summary-icon">📁</span>
+            <span class="summary-icon sticker-badge sm"><app-sticker name="dossier" [size]="22" /></span>
             <div>
               <div class="summary-val">{{ dossiers().length }}</div>
               <div class="summary-lbl">Total dossiers</div>
             </div>
           </div>
           <div class="summary-card s-action">
-            <span class="summary-icon">⏳</span>
+            <span class="summary-icon sticker-badge sm"><app-sticker name="attente" [size]="22" /></span>
             <div>
               <div class="summary-val">{{ compteurAction() }}</div>
               <div class="summary-lbl">À compléter</div>
             </div>
           </div>
           <div class="summary-card s-examen">
-            <span class="summary-icon">🔎</span>
+            <span class="summary-icon sticker-badge sm"><app-sticker name="loupe" [size]="22" /></span>
             <div>
               <div class="summary-val">{{ compteurStatut('EN_EXAMEN') }}</div>
               <div class="summary-lbl">En examen</div>
             </div>
           </div>
           <div class="summary-card s-valide">
-            <span class="summary-icon">✅</span>
+            <span class="summary-icon sticker-badge sm"><app-sticker name="valide" [size]="22" /></span>
             <div>
               <div class="summary-val">{{ compteurStatut('ACCEPTE') }}</div>
               <div class="summary-lbl">Validés (PDF)</div>
@@ -180,7 +184,7 @@ import {
         <section class="quick-grid">
           @for (p of catalogue(); track p.code) {
             <button class="quick-tile" type="button" (click)="ouvrirNouvelleDemande(p.code)">
-              <span class="quick-icon">{{ iconeDemarche(p.code) }}</span>
+              <span class="quick-icon sticker-badge"><app-sticker [name]="p.code" [size]="24" /></span>
               <strong>{{ p.libelle }}</strong>
               <small>{{ p.serviceCompetent }} · {{ p.delaiJours }} j</small>
             </button>
@@ -227,7 +231,7 @@ import {
                   <div class="discret">
                     Dossier #{{ d.id }} · {{ d.serviceCompetent }} · {{ d.dateDepot | date: 'dd/MM/yyyy' }}
                     @if (d.statut !== 'ACCEPTE' && d.statut !== 'REFUSE') {
-                      · <strong>⏱️ Délai estimé IA : ~{{ d.delaiEstimeJours }} j</strong>
+                      · <strong class="inline-sticker"><app-sticker name="delai" [size]="14" /> Délai estimé IA : ~{{ d.delaiEstimeJours }} j</strong>
                     }
                   </div>
                   <div class="mini-progress-wrap">
@@ -268,7 +272,7 @@ import {
 
         <section class="bloc">
           <div style="margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--bord)">
-            <label for="iaTxt" style="margin-top: 0">✨ Orientation intelligente (facultatif)</label>
+            <label for="iaTxt" class="inline-sticker" style="margin-top: 0"><app-sticker name="ia" [size]="16" /> Orientation intelligente (facultatif)</label>
             <div class="ligne">
               <div>
                 <input
@@ -368,7 +372,7 @@ import {
               @if (delaiEstime(); as est) {
                 <div class="info" style="margin-top: 8px; margin-bottom: 8px">
                   <span>
-                    <strong>⏱️ Délai estimé IA : {{ est.delaiEstimeJours }} jour(s)</strong>
+                    <strong class="inline-sticker"><app-sticker name="delai" [size]="15" /> Délai estimé IA : {{ est.delaiEstimeJours }} jour(s)</strong>
                     (Charge {{ est.niveauCharge }} · {{ est.dossiersEnAttenteService }} dossier(s) en attente) —
                     {{ est.explication }}
                   </span>
@@ -429,11 +433,11 @@ import {
         </div>
 
         <section class="bloc">
-          <h2>🏢 Services administratifs & horaires</h2>
+          <h2 class="inline-sticker"><app-sticker name="campus" [size]="20" /> Services administratifs & horaires</h2>
           <div class="ufr-grid">
             @for (srv of servicesAdmin; track srv.nom) {
               <div class="ufr-card">
-                <h3>{{ srv.icone }} {{ srv.nom }}</h3>
+                <h3 class="inline-sticker"><app-sticker [name]="srv.sticker" [size]="20" /> {{ srv.nom }}</h3>
                 <div class="discret" style="margin-bottom: 6px">{{ srv.mission }}</div>
                 <div style="font-size: 0.84rem">
                   <div><strong>Lieu :</strong> {{ srv.lieu }}</div>
@@ -448,7 +452,7 @@ import {
         <section class="bloc">
           <div class="toolbar-row">
             <div>
-              <h2 style="margin: 0">👨‍🏫 Enseignants, Cours & Permanences (Infos professionnelles)</h2>
+              <h2 class="inline-sticker" style="margin: 0"><app-sticker name="profs" [size]="20" /> Enseignants, Cours & Permanences (Infos professionnelles)</h2>
               <small class="discret">
                 Conformité CDP (Loi n° 2008-12) : uniquement les coordonnées professionnelles universitaires (aucune donnée personnelle).
               </small>
@@ -517,7 +521,7 @@ export class EtudiantPage implements OnInit {
 
   readonly servicesAdmin = [
     {
-      icone: '🏛️',
+      sticker: 'campus',
       nom: 'Scolarité Centrale',
       mission: 'Inscriptions, cartes étudiant, certificats de scolarité et attestations.',
       lieu: 'Bâtiment Administratif · Rez-de-chaussée',
@@ -525,7 +529,7 @@ export class EtudiantPage implements OnInit {
       email: 'scolarite@uasz.sn',
     },
     {
-      icone: '💰',
+      sticker: 'bourse',
       nom: 'Service des Bourses',
       mission: 'Constitution et suivi des dossiers de bourses nationales et d’études.',
       lieu: 'Bâtiment Administratif · 1er étage, Porte 104',
@@ -533,7 +537,7 @@ export class EtudiantPage implements OnInit {
       email: 'bourses@uasz.sn',
     },
     {
-      icone: '🤝',
+      sticker: 'aide_sociale',
       nom: 'Service des Œuvres Sociales',
       mission: 'Aide sociale universitaire, accompagnement social et soutien étudiant.',
       lieu: 'Pavillon Social · Campus Diabir',
@@ -541,7 +545,7 @@ export class EtudiantPage implements OnInit {
       email: 'social@uasz.sn',
     },
     {
-      icone: '💼',
+      sticker: 'stage',
       nom: 'Direction des Stages & UFR',
       mission: 'Conventions de stage, partenariats entreprises et insertion pro.',
       lieu: 'Bâtiment Pédagogique · Porte 208',
