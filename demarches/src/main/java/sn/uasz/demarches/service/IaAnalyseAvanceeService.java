@@ -14,12 +14,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
-/**
- * Briques ML & gouvernance avancees (inspirees du pipeline TP ML Universite) :
- * 1. Prediction prudente du delai (quantile ~80 % selon procedure, pieces manquantes et charge service)
- * 2. Detection d'anomalies (doublon 30 j, depot nocturne < 6h, pieces bloquees, incoherence texte/demarche)
- * 3. Prevision des pics de charge, audit d'equite par UFR et journal d'audit anonymise
- */
+/** Estimation des delais, detection d'anomalies, prevision de charge et audit IA. */
 @Service
 public class IaAnalyseAvanceeService {
 
@@ -112,7 +107,7 @@ public class IaAnalyseAvanceeService {
             List<AuditIaDto> journalAudit
     ) {}
 
-    // ---------- 1. Prediction prudente du delai ----------
+    // Estimation du delai
 
     public DelaiEstimationDto estimerDelaiPourDemande(String typeDemande) {
         Procedure proc = procedureRepo.findByCode(typeDemande).orElse(null);
@@ -163,7 +158,7 @@ public class IaAnalyseAvanceeService {
                 .count();
     }
 
-    // ---------- 2. Detection d'anomalies (score 0-100) ----------
+    // Detection d'anomalies (score 0-100)
 
     public AnomalieResult evaluerAnomalie(Dossier d, int piecesManquantes) {
         List<Dossier> dossiersEtudiant = d.getEtudiant() != null
@@ -180,13 +175,13 @@ public class IaAnalyseAvanceeService {
         int score = 0;
         List<String> motifs = new ArrayList<>();
 
-        // Signal 1 : depot nocturne inhabituel (< 6h du matin)
+        // Depot nocturne (< 6h)
         if (d.getDateDepot() != null && d.getDateDepot().getHour() < 6) {
             score += 45;
             motifs.add("Dépôt nocturne inhabituel (" + String.format("%02dh%02d", d.getDateDepot().getHour(), d.getDateDepot().getMinute()) + ")");
         }
 
-        // Signal 2 : doublon potentiel sur 30 jours (meme etudiant, meme demarche)
+        // Doublon potentiel sur 30 jours
         if (d.getDateDepot() != null && dossiersEtudiant != null) {
             boolean doublon = dossiersEtudiant.stream()
                     .filter(autre -> !Objects.equals(autre.getId(), d.getId()))
@@ -199,14 +194,14 @@ public class IaAnalyseAvanceeService {
             }
         }
 
-        // Signal 3 : dossier tres incomplet bloque depuis plus de 2 jours
+        // Pieces manquantes depuis plus de 2 jours
         if (piecesManquantes >= 2 && d.getDateDepot() != null
                 && Duration.between(d.getDateDepot(), LocalDateTime.now()).toDays() >= 2) {
             score += 25;
             motifs.add(piecesManquantes + " pièces manquantes depuis > 2 j");
         }
 
-        // Signal 4 : incoherence entre le commentaire et la demarche selectionnee
+        // Incoherence commentaire / demarche
         String comm = d.getCommentaireEtudiant();
         if (comm != null && comm.trim().length() >= 20) {
             IaOrientationService.PredictionResult pred = iaOrientation.orienter(comm);
@@ -226,7 +221,7 @@ public class IaAnalyseAvanceeService {
         return new AnomalieResult(detectee, score, motif);
     }
 
-    // ---------- 3. Journal d'audit IA anonymise ----------
+    // Audit IA anonymise
 
     public void enregistrerAudit(String source,
                                  String texte,
@@ -250,7 +245,7 @@ public class IaAnalyseAvanceeService {
         auditRepo.save(a);
     }
 
-    // ---------- 4. Pilotage : prevision de charge, equite UFR, anomalies & audit ----------
+    // Pilotage : charge, equite UFR, anomalies et audit
 
     public PilotageIaDto calculerPilotage() {
         List<Dossier> tous = dossierRepo.findAllByOrderByDateDepotDesc();

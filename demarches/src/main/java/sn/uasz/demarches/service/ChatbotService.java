@@ -10,12 +10,7 @@ import java.text.Normalizer;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * Assistant conversationnel unifié UASZ ("Assane — Assistant UASZ") :
- * - Répond aux questions administratives ET à la vie étudiante générale à l'UASZ
- * - Mémoire de contexte (suivi sur la dernière démarche), tolérance aux fautes et ton naturel
- * - Base Q&R administrable en direct + FAQ campus structurée + classifieur ML supervisé
- */
+/** Service du chatbot UASZ (regles admin, FAQ campus et classifieur ML). */
 @Service
 public class ChatbotService {
 
@@ -280,7 +275,7 @@ public class ChatbotService {
 
         String q = normaliser(message);
 
-        // 0. Règles Q&R personnalisées ajoutées par l'administrateur dans Diagnostics IA
+        // Regles ajoutees par l'administrateur
         for (ConnaissanceIa c : connaissanceRepo.findAllByOrderByDateCreationDesc()) {
             String[] cles = normaliser(c.getMotsCles()).split("[,;]+");
             for (String cle : cles) {
@@ -295,7 +290,7 @@ public class ChatbotService {
             }
         }
 
-        // 1. Suivi contextuel sur la dernière démarche discutée
+        // Contexte sur la derniere demarche
         if (derniereDemarche != null && !derniereDemarche.isBlank()) {
             Procedure ctxProc = procedureRepo.findByCode(derniereDemarche).orElse(null);
             if (ctxProc != null && !mentionneAutreDemarche(q)) {
@@ -304,7 +299,7 @@ public class ChatbotService {
             }
         }
 
-        // 2. Remerciements / politesse / clôture
+        // Remerciements / politesse
         if (contient(q, "merci", "remercie", "au revoir", "a bientot", "bonne journee", "bonne soiree", "bonne nuit", "bye", "tchao")
                 || q.equals("ok") || q.equals("d'accord") || q.equals("daccord") || q.equals("daccor")
                 || q.equals("super") || q.equals("parfait") || q.equals("genial") || q.equals("c'est bon") || q.equals("non merci")) {
@@ -315,7 +310,7 @@ public class ChatbotService {
             );
         }
 
-        // 3. Empathie / humeur / conversation naturelle
+        // Messages d'inquietude / blocage
         if (contient(q, "stresse", "inquiet", "panique", "perdu", "fatigue", "difficile", "complique", "galere", "peur", "bloque")) {
             return new ChatResponse(
                     "Respire, on va régler ça ensemble étape par étape ! 💪\n"
@@ -411,7 +406,7 @@ public class ChatbotService {
             );
         }
 
-        // 4. Démarrer / entamer une démarche ou comprendre la plateforme
+        // Demarrer une demarche
         if (contient(q, "entamer", "commencer", "nouvelle demarche", "faire une demarche", "lancer une demarche",
                 "information concernant les demande", "infos sur les demande")) {
             return new ChatResponse(
@@ -439,7 +434,7 @@ public class ChatbotService {
             );
         }
 
-        // 5. Liste complète des démarches & navigation rapide
+        // Liste des demarches
         if (contient(q, "quelles demarches", "liste des demarches", "toutes les demarches")) {
             List<Procedure> procs = procedureRepo.findByActiveTrueOrderByLibelleAsc();
             StringBuilder sb = new StringBuilder("📋 Les 7 démarches officielles sur le portail :\n\n");
@@ -468,7 +463,7 @@ public class ChatbotService {
             );
         }
 
-        // 6. Inscription / Réinscription / Connexion / Compte
+        // Inscription et connexion
         if (contient(q, "inscription administrative", "reinscription", "re-inscription", "inscription annuelle", "renouveler mon inscription", "certificat d'inscription")) {
             return new ChatResponse(
                     "📝 Inscription administrative / Réinscription UASZ\n\n"
@@ -500,7 +495,7 @@ public class ChatbotService {
             );
         }
 
-        // 7. Guichet / Recours
+        // Guichet et recours
         if (contient(q, "file", "attente", "ticket", "guichet", "temps d'attente")) {
             return new ChatResponse(
                     "🎫 Guichet Live & File d'attente IoT\n\n"
@@ -521,7 +516,7 @@ public class ChatbotService {
             );
         }
 
-        // 8. Démarches explicites (catalogue officiel)
+        // Demarches du catalogue
         if (contient(q, "aide sociale", "bourse sociale", "oeuvre sociale", "oeuvres sociales", "difficulte financiere", "soutien financier")) {
             return repondrePourProcedure("AIDE_SOCIALE", 0.94);
         }
@@ -544,7 +539,7 @@ public class ChatbotService {
             return repondrePourProcedure("ATTESTATION", 0.93);
         }
 
-        // 9. Scoring sur la FAQ campus complète (questions générales étudiantes & vie universitaire)
+        // FAQ campus
         FaqEntry meilleureFaq = trouverMeilleureFaq(q);
         if (meilleureFaq != null) {
             String codeLie = meilleureFaq.demarcheLiee() != null ? meilleureFaq.demarcheLiee() : derniereDemarche;
@@ -562,7 +557,7 @@ public class ChatbotService {
             );
         }
 
-        // 10. Clarification sur termes très génériques
+        // Termes generiques
         if (contient(q, "papier", "document", "dossier", "aide financiere", "demande")) {
             return new ChatResponse(
                     "Ta question peut correspondre à plusieurs démarches à l'UASZ. Choisis celle qui correspond à ton besoin :",
@@ -571,13 +566,13 @@ public class ChatbotService {
             );
         }
 
-        // 11. Classifieur ML supervisé TF-IDF (mots + char_wb anti-fautes)
+        // Orientation par modele ML
         IaOrientationService.PredictionResult pred = ia.orienter(message);
         if (!pred.verificationHumaineRequise() && pred.categorie() != null) {
             return repondrePourProcedure(pred.categorie(), pred.confiance());
         }
 
-        // 12. Fallback intelligent & conversationnel (sans boucle robotique)
+        // Reponse par defaut
         boolean coupee = q.endsWith("de") || q.contains(", de") || q.length() < 12;
         if (coupee) {
             return new ChatResponse(

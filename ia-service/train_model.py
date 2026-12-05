@@ -1,19 +1,4 @@
-"""
-Pipeline d'entrainement et d'evaluation Machine Learning (CM2 - Dr. Ousseynou Mbaye) :
-- Nettoyage et decoupage stratifie par groupe (80% train / 20% test) SANS FUITE DE TEMPLATES
-  (les formulations presentes dans le jeu de test n'ont jamais ete vues pendant l'entrainement !)
-- Vectorisation TF-IDF dans un Pipeline scikit-learn
-- Comparaison en validation croisee 5-fold groupee/stratifiee de 3 modeles :
-    1. Naive Bayes (MultinomialNB)
-    2. Regression Logistique (LogisticRegression, regularisee)
-    3. Foret Aleatoire (RandomForestClassifier)
-- Evaluation finale realiste sur le jeu de test : Accuracy, Precision, Rappel, F1 macro, Matrice de confusion
-- Export :
-    - ia-service/models/orientation_model.joblib
-    - ia-service/reports/evaluation_ml.json & predictions_test.csv
-    - ia-service/reports/matrice_confusion.png & comparaison_modeles.png
-    - demarches/src/main/resources/ml/orientation_model.json (inference locale Spring Boot)
-"""
+"""Entrainement et evaluation du modele d'orientation TF-IDF (scikit-learn)."""
 import json
 import os
 import joblib
@@ -108,7 +93,7 @@ def main():
     os.makedirs(models_dir, exist_ok=True)
     os.makedirs(reports_dir, exist_ok=True)
 
-    # 1. Chargement et nettoyage
+    # Chargement et nettoyage
     df = pd.read_csv(csv_path)
     df = df.dropna(subset=["texte_demande", "categorie"]).drop_duplicates(subset=["texte_demande"]).reset_index(drop=True)
     X = df["texte_demande"].astype(str)
@@ -116,7 +101,7 @@ def main():
     groups = df["groupe_phrase"].astype(str) if "groupe_phrase" in df.columns else df["id"].astype(str)
     classes = sorted(y.unique().tolist())
 
-    # 2. Decoupage stratifie PAR GROUPE (80% train / 20% test) : aucune fuite de formulation !
+    # Decoupage stratifie 80/20 par groupe
     splitter = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)
     train_idx, test_idx = next(splitter.split(X, y, groups))
     X_train, X_test = X.iloc[train_idx], X.iloc[test_idx]
@@ -129,7 +114,7 @@ def main():
             ("char", TfidfVectorizer(lowercase=True, strip_accents="unicode", analyzer="char_wb", ngram_range=(3, 5), min_df=3, sublinear_tf=True)),
         ])
 
-    # 3. Comparaison de 3 modeles en validation croisee 5-fold groupee/stratifiee (CM2)
+    # Comparaison de 3 modeles en validation croisee 5-fold
     candidats = {
         "Naive Bayes (MultinomialNB)": Pipeline([
             ("tfidf", fabriquer_vecteurs()),
@@ -175,7 +160,7 @@ def main():
             meilleur_nom = nom
             meilleur_pipe = pipe
 
-    # 4. Evaluation detaillee du modele retenu
+    # Evaluation sur le jeu de test
     y_pred_best = meilleur_pipe.predict(X_test)
     probas_best = meilleur_pipe.predict_proba(X_test)
     confiances = np.max(probas_best, axis=1)
@@ -224,7 +209,7 @@ def main():
     plt.savefig(os.path.join(reports_dir, "comparaison_modeles.png"), dpi=150)
     plt.close()
 
-    # 5. Sauvegarde modele et rapport JSON
+    # Sauvegarde du modele et des resultats
     model_path = os.path.join(models_dir, "orientation_model.joblib")
     joblib.dump(meilleur_pipe, model_path)
 

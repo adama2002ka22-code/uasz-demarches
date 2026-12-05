@@ -102,7 +102,6 @@ import { UaszSticker } from '../uasz-sticker.component';
         </div>
       }
 
-      <!-- VUE 1 : ACCUEIL MODERNE & DYNAMIQUE -->
       @if (vue() === 'LISTE') {
         <section class="hero-banner">
           <div>
@@ -143,7 +142,6 @@ import { UaszSticker } from '../uasz-sticker.component';
           </div>
         </section>
 
-        <!-- Indicateurs visuels colorés -->
         <section class="summary-grid">
           <div class="summary-card s-total">
             <span class="summary-icon sticker-badge sm"><app-sticker name="dossier" [size]="22" /></span>
@@ -175,7 +173,6 @@ import { UaszSticker } from '../uasz-sticker.component';
           </div>
         </section>
 
-        <!-- Catalogue visuel dynamique des démarches -->
         <div class="section-title">
           <h2>Catalogue des démarches UASZ</h2>
           <span class="discret">Clique sur une démarche pour démarrer</span>
@@ -191,7 +188,6 @@ import { UaszSticker } from '../uasz-sticker.component';
           }
         </section>
 
-        <!-- Suivi des dossiers -->
         <div class="section-title">
           <h2>Mes dossiers ({{ dossiers().length }})</h2>
           <div class="tabs" style="margin-bottom: 0">
@@ -258,7 +254,6 @@ import { UaszSticker } from '../uasz-sticker.component';
         }
       }
 
-      <!-- VUE 2 : FORMULAIRE DÉDIÉ NOUVELLE DEMANDE -->
       @if (vue() === 'NOUVEAU') {
         <div class="page-header">
           <div>
@@ -420,7 +415,6 @@ import { UaszSticker } from '../uasz-sticker.component';
           </form>
         </section>
       }
-      <!-- VUE 3 : ANNUAIRE ADMINISTRATIF, ENSEIGNANTS (PRO) & COURS -->
       @if (vue() === 'ANNUAIRE') {
         <div class="page-header">
           <div>

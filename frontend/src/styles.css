@@ -26,7 +26,7 @@
   --rayon: 14px;
 }
 
-/* ========== Mode Sombre Glassmorphism (UASZ Tech) ========== */
+/* Mode sombre */
 :root[data-theme='dark'] {
   --bg: #05110d;
   --surface: rgba(12, 31, 25, 0.82);
@@ -1036,7 +1036,7 @@ table.data-table th {
   gap: 8px;
 }
 
-/* ========== Styles épurés & discrets (v2) ========== */
+/* Styles complementaires */
 body {
   background: #f8fafc;
 }
@@ -1270,7 +1270,7 @@ body {
   font-size: 0.88rem;
 }
 
-/* ========== Design Moderne & Impactant (Hero, Carte Étudiant, Tuiles, Split Login) ========== */
+/* Hero, carte etudiant et tuiles */
 .hero-banner {
   background: linear-gradient(135deg, #052e20 0%, #0e6245 58%, #15805b 100%);
   color: #fff;
@@ -1742,7 +1742,7 @@ body {
   max-width: 340px;
 }
 
-/* ========== Catalogue Admin par services + Couleurs & Animations ========== */
+/* Catalogue admin par services */
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
@@ -2207,7 +2207,7 @@ body {
   flex-direction: column;
 }
 
-/* ========== Page d'Accueil Publique Magnifique (UASZ Émeraude & Or) ========== */
+/* Page d'accueil */
 .landing-page {
   min-height: 100vh;
   background: var(--bg);
@@ -2693,7 +2693,7 @@ body {
   font-size: 0.9rem;
 }
 
-/* ========== Overrides Glassmorphism Mode Sombre ========== */
+/* Cartes mode sombre */
 :root[data-theme='dark'] .bloc,
 :root[data-theme='dark'] .carte,
 :root[data-theme='dark'] .summary-card,
@@ -2783,7 +2783,7 @@ body {
 }
 
 
-/* ========== Contraste complet Mode Sombre (lisibilité garantie partout) ========== */
+/* Contraste mode sombre */
 :root[data-theme='dark'] h1,
 :root[data-theme='dark'] h2,
 :root[data-theme='dark'] h3,
@@ -2914,7 +2914,7 @@ body {
 }
 
 
-/* ========== Fix Dark Mode Guichet, Vérifier QR, Dossier & Chatbot ========== */
+/* Mode sombre pages annexes */
 :root[data-theme='dark'] .stat-strip,
 :root[data-theme='dark'] .qr-card,
 :root[data-theme='dark'] .dossier-item,
@@ -2981,7 +2981,7 @@ body {
 }
 
 
-/* ========== Maquettes Accueil Premium (Piliers, Trust Bar, Cartes Split, Glows) ========== */
+/* Sections accueil */
 .pill-btn {
   border-radius: 999px !important;
 }
@@ -3401,7 +3401,7 @@ body {
   background: var(--surface-subtle);
 }
 
-/* ========== Autocollants personnalisés UASZ & Responsive Tous Téléphones ========== */
+/* Stickers et responsive mobile */
 .inline-sticker {
   display: inline-flex;
   align-items: center;

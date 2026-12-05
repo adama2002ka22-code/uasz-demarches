@@ -1,9 +1,4 @@
-"""
-Genere un jeu de donnees synthetique realiste, varie et equilibre (420 demandes d'etudiants UASZ,
-7 classes) pour l'entrainement du classifieur supervise des demarches administratives.
-Inclut des formulations variees, abreviations et cas frontieres realistes (sans fuite de templates)
-afin d'eviter le sur-apprentissage (score artificiel de 1.0) et d'obtenir une evaluation robuste.
-"""
+"""Generation du jeu de donnees synthetique (420 demandes, 7 demarches)."""
 import csv
 import os
 import random
@@ -31,7 +26,7 @@ FINALES = [
     "pour mon dossier", "pour 2025-2026", "avant vendredi", "", "",
 ]
 
-# Phrases variees + quelques formulations naturelles proches d'autres classes (cas frontieres)
+# Formulations de base par categorie
 PHRASES_PAR_CLASSE = {
     "ATTESTATION": [
         "je voudrais mon attestation de réussite",
@@ -189,12 +184,10 @@ PHRASES_PAR_CLASSE = {
     ],
 }
 
-# Quelques variantes courtes / bruits realistes
 TYPOS = [("é", "e"), ("è", "e"), ("ê", "e"), ("à", "a"), ("ç", "c")]
 
 
 def ajouter_variation_naturelle(texte: str) -> str:
-    # 25% des demandes sans accents (tres frequent sur mobile)
     if random.random() < 0.25:
         for a, b in TYPOS:
             texte = texte.replace(a, b)
@@ -210,7 +203,6 @@ def main():
     rows = []
     idx = 1
     for cat, phrases in PHRASES_PAR_CLASSE.items():
-        # 60 demandes par classe (3 variantes naturelles par phrase distincte) -> 420 lignes
         for base_phrase in phrases:
             generes_pour_phrase = set()
             tries = 0

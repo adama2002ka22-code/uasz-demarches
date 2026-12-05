@@ -12,11 +12,7 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Moteur d'orientation IA chargeant le modele TF-IDF + Regression Logistique entraine par scikit-learn
- * (demarches/src/main/resources/ml/orientation_model.json).
- * Garantit un fonctionnement fiable meme sans lancer le microservice Python separement.
- */
+/** Charge le modele TF-IDF + Regression Logistique (orientation_model.json) et calcule les predictions. */
 @Service
 public class IaOrientationService {
 
@@ -112,7 +108,7 @@ public class IaOrientationService {
                     null, "Scolarité Centrale", 0.0, true, List.of(), "modele-indisponible");
         }
 
-        // 1. Tokenisation unigrammes + bigrammes (normalisation accents = strip_accents='unicode')
+        // Tokenisation mots et bigrammes
         String sansAccents = Normalizer.normalize(texte, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}+", "")
                 .toLowerCase(Locale.FRENCH);
@@ -130,7 +126,7 @@ public class IaOrientationService {
             }
         }
 
-        // 1b. N-grammes de caracteres (char_wb) pour tolerer les fautes de frappe / style SMS
+        // N-grammes de caracteres (char_wb)
         Map<Integer, Integer> charCounts = new HashMap<>();
         if (!charVocabulary.isEmpty()) {
             String compact = sansAccents.replaceAll("\\s+", " ").trim();
@@ -152,11 +148,11 @@ public class IaOrientationService {
                     null, "Scolarité Centrale", 0.0, true, List.of(), "hors-vocabulaire");
         }
 
-        // 2. TF-IDF separes (mots + char_wb) avec sublinear_tf=True et normalisation L2 chacun (FeatureUnion)
+        // Vectorisation TF-IDF (mots + char_wb)
         Map<Integer, Double> wordTfidf = normaliserTfidf(wordCounts, idf);
         Map<Integer, Double> charTfidf = normaliserTfidf(charCounts, charIdf);
 
-        // 3. Scores lineaires + Softmax
+        // Scores lineaires + Softmax
         double[] logits = new double[classes.size()];
         double maxLogit = Double.NEGATIVE_INFINITY;
         for (int c = 0; c < classes.size(); c++) {

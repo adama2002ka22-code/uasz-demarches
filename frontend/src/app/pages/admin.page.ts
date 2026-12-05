@@ -28,7 +28,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
   imports: [FormsModule, RouterLink, DatePipe, UaszSticker],
   template: `
     <div class="admin-shell">
-      <!-- MENU LATÉRAL CLAIR (ÉPURÉ & ORIENTÉ MÉTIER) -->
       <aside class="admin-sidebar">
         <div class="admin-sidebar-head">
           <a class="brand" routerLink="/">
@@ -110,9 +109,7 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
         </div>
       </aside>
 
-      <!-- CONTENU PRINCIPAL -->
       <main class="admin-main">
-        <!-- BARRE DE RECHERCHE INSTANTANÉE GLOBALE (STYLE COMMANDE DIRECTE) -->
         <div class="quick-cmd-wrap">
           <div class="quick-cmd-bar">
             <span class="quick-cmd-ico"><app-sticker name="express" [size]="18" /></span>
@@ -154,7 +151,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
           </div>
         }
 
-        <!-- 1. VUE D'ENSEMBLE ANALYTIQUE (SEMAINE / MOIS / ANNÉE + TOP DÉMARCHES + UFR) -->
         @if (section() === 'APERCU') {
           <div class="page-header">
             <div>
@@ -169,7 +165,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
             </div>
           </div>
 
-          <!-- Sélecteur de période + UFR -->
           <div class="toolbar-row">
             <div class="tabs" style="margin-bottom: 0">
               <button class="tab-btn" [class.actif]="periodeApercu() === 'SEMAINE'" type="button" (click)="periodeApercu.set('SEMAINE')">
@@ -301,7 +296,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
           </div>
         }
 
-        <!-- 2. RECHERCHE MULTI-CRITÈRES STYLE SQL -->
         @if (section() === 'DOSSIERS') {
           <div class="page-header">
             <div>
@@ -507,7 +501,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
           </section>
         }
 
-        <!-- 3. REGISTRE DES ÉTUDIANTS -->
         @if (section() === 'ETUDIANTS') {
           <div class="page-header">
             <div>
@@ -705,7 +698,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
           </section>
         }
 
-        <!-- 4. AGENTS & DIRECTION -->
         @if (section() === 'AGENTS') {
           <div class="page-header">
             <div>
@@ -787,7 +779,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
           </section>
         }
 
-        <!-- 5. CATALOGUE DES DÉMARCHES -->
         @if (section() === 'CATALOGUE') {
           <div class="page-header">
             <div>
@@ -869,7 +860,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
             </section>
           }
 
-          <!-- Onglets colorés par service responsable -->
           <div class="service-tabs" role="tablist">
             <button
               class="service-tab"
@@ -912,7 +902,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
               <p class="vide">Aucune démarche ne correspond à votre recherche.</p>
             </section>
           } @else if (filtreServiceProc() === 'TOUS') {
-            <!-- VUE GLOBALE : Synthèse compacte groupée par service coloré -->
             @for (grp of groupesCatalogue(); track grp.service) {
               <section
                 class="bloc service-group-bloc"
@@ -1009,7 +998,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
               </section>
             }
           } @else {
-            <!-- VUE FOCALISÉE D'UN SERVICE : Bannière thématique + Fiches détaillées avec circuit visible -->
             <div
               class="service-focus-banner"
               [style.--srv-color]="couleurService(filtreServiceProc()).accent"
@@ -1111,7 +1099,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
           }
         }
 
-        <!-- 6. DIAGNOSTICS IA, SEUIL DE CONFIANCE & ENTRAÎNEMENT MANUEL DU CHATBOT -->
         @if (section() === 'IA') {
           <div class="page-header">
             <div>
@@ -1125,7 +1112,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
             }
           </div>
 
-          <!-- 6.1 AJUSTEMENT DIRECT DU SEUIL + TESTEUR EN DIRECT -->
           <div class="stats-grid">
             <section class="bloc">
               <h2 class="inline-sticker"><app-sticker name="reglages" [size]="19" /> Ajuster le seuil de confiance IA</h2>
@@ -1176,7 +1162,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
             </section>
           </div>
 
-          <!-- 6.2 ENTRAÎNEMENT MANUEL DU CHATBOT (BASE DE CONNAISSANCES Q&R LIVE) -->
           <section class="bloc">
             <h2 class="inline-sticker"><app-sticker name="chat" [size]="19" /> Enrichir le Chatbot manuellement (Règles Q&R immédiates)</h2>
             <p class="discret">
@@ -1251,7 +1236,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
           </section>
 
           @if (pilotageIa(); as pil) {
-            <!-- 6.3 PRÉVISION DE CHARGE & PICS + ANOMALIES -->
             <div class="stats-grid">
               <section class="bloc">
                 <div class="bloc-header">
@@ -1337,7 +1321,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
               </section>
             </div>
 
-            <!-- 6.4 AUDIT D'ÉQUITÉ PAR UFR -->
             <section class="bloc">
               <h2>⚖️ Audit d'équité et inclusion par UFR</h2>
               <p class="discret">
@@ -1369,7 +1352,6 @@ type PeriodeFiltre = 'TOUT' | 'SEMAINE' | 'MOIS' | 'SEMESTRE' | 'ANNEE';
               </div>
             </section>
 
-            <!-- 6.5 JOURNAL D'AUDIT IA ANONYMISÉ -->
             <section class="bloc">
               <h2>📝 Journal d'audit IA anonymisé (sans données nominatives)</h2>
               <p class="discret">

@@ -151,13 +151,7 @@ public class DossierService {
         return dossierRepo.save(d);
     }
 
-    /**
-     * Vérification automatique + pré-validation IA dès que les pièces sont complètes :
-     * - Demandes courantes vérifiables au registre officiel (Certificat de scolarité d'un étudiant actif) :
-     *   validation automatique immédiate par l'IA (traçable et révocable par l'administration).
-     * - Demandes sensibles (bourse, aide sociale, réclamation, stage, relevé, attestation) :
-     *   pré-contrôle IA (cohérence + complétude) puis validation humaine obligatoire par un agent.
-     */
+    /** Verification des pieces et orientation automatique (Certificat actif) ou transmission a un agent. */
     @Transactional
     public Dossier verifier(Dossier d, Utilisateur acteur) {
         if (d.getStatut() != StatutDossier.RECU && d.getStatut() != StatutDossier.A_COMPLETER) {

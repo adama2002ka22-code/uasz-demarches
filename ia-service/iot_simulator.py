@@ -1,8 +1,4 @@
-"""
-Simulateur IoT (donnees clairement identifiees comme SIMULEES - cahier des charges section 4.5).
-Envoie des mesures de file d'attente (guichet Scolarite) et d'environnement (salle d'archives)
-vers l'API Spring Boot POST http://localhost:8081/api/iot/mesures.
-"""
+"""Simulateur de mesures IoT (guichet Scolarite et salle d'archives)."""
 import json
 import random
 import time

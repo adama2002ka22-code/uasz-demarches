@@ -1,8 +1,4 @@
-"""
-Microservice REST Python (IA Orientation + Chatbot UASZ) sur le port 8000.
-Utilise uniquement la bibliotheque standard HTTP de Python + le modele scikit-learn (.joblib).
-Lancement : python ia-service/api_server.py
-"""
+"""API REST Python pour l'orientation ML et le chatbot UASZ (port 8000)."""
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

@@ -13,7 +13,6 @@ import { UaszSticker } from '../uasz-sticker.component';
   imports: [RouterLink, UaszSticker],
   template: `
     <div class="landing-page">
-      <!-- BARRE DE NAVIGATION ÉPURÉE AVEC PILL ACTIF -->
       <header class="landing-nav">
         <div class="landing-nav-inner">
           <a class="landing-brand" routerLink="/">
@@ -55,7 +54,6 @@ import { UaszSticker } from '../uasz-sticker.component';
         </div>
       </header>
 
-      <!-- 1. HERO ÉDITORIAL -->
       <section id="top" class="landing-hero">
         <div class="landing-container landing-hero-grid">
           <div class="landing-hero-copy">
@@ -111,7 +109,6 @@ import { UaszSticker } from '../uasz-sticker.component';
           </div>
         </div>
 
-        <!-- 4 CARTES PILLIERS + BARRE DE CONFIANCE -->
         <div class="landing-container" style="margin-top: 46px">
           <div class="section-divider-title">
             <span></span>
@@ -185,7 +182,6 @@ import { UaszSticker } from '../uasz-sticker.component';
         </div>
       </section>
 
-      <!-- 2. COMMENT ÇA MARCHE (2 GRANDES CARTES SPLIT LUMINEUSES) -->
       <section id="comment" class="landing-section">
         <div class="landing-container">
           <div class="section-divider-title">
@@ -238,7 +234,6 @@ import { UaszSticker } from '../uasz-sticker.component';
         </div>
       </section>
 
-      <!-- 3. CATALOGUE OFFICIEL DES DÉMARCHES (4 COLONNES LUMINEUSES) -->
       <section id="demarches" class="landing-section landing-section-alt">
         <div class="landing-container">
           <div class="section-divider-title">
@@ -267,7 +262,6 @@ import { UaszSticker } from '../uasz-sticker.component';
         </div>
       </section>
 
-      <!-- 4. LES 4 UFR DE L'UASZ -->
       <section id="ufr" class="landing-section">
         <div class="landing-container">
           <div class="section-divider-title">
@@ -291,7 +285,6 @@ import { UaszSticker } from '../uasz-sticker.component';
         </div>
       </section>
 
-      <!-- 5. BANNIÈRE FINALE CTA -->
       <section class="landing-cta-wrap">
         <div class="landing-container">
           <div class="landing-cta-card">
